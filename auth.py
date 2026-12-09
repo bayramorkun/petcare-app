@@ -225,3 +225,58 @@ def logout():
     return jsonify({
         "message": "Logout erfolgreich."
     }), 200
+
+
+
+
+# Aktive Benutzerrolle wechseln
+@auth.route("/switch-role", methods=["POST"])
+@login_required
+def switch_role():
+
+    # 1. Gewünschte Rolle auslesen
+    role = request.form.get("role", "")
+
+    # 2. Ausgewählte Rolle überprüfen
+    if role not in ("owner", "sitter"):
+        return jsonify({
+            "error": "Bitte eine gültige Rolle auswählen."
+        }), 400
+
+    # 3. ID des angemeldeten Benutzers ermitteln
+    user_id = g.user["id"]
+
+    # 4. Verbindung zur Datenbank herstellen
+    db_con = get_db_con()
+
+    # 5. Gewünschte Rolle aktivieren und wechseln
+    if role == "owner":
+        db_con.execute(
+            """
+            UPDATE users
+            SET is_owner = 1,
+                active_role = ?
+            WHERE id = ?
+            """,
+            (role, user_id)
+        )
+
+    else:
+        db_con.execute(
+            """
+            UPDATE users
+            SET is_sitter = 1,
+                active_role = ?
+            WHERE id = ?
+            """,
+            (role, user_id)
+        )
+
+    # 6. Änderungen dauerhaft speichern
+    db_con.commit()
+
+    # 7. Erfolgreichen Rollenwechsel bestätigen
+    return jsonify({
+        "message": "Rollenwechsel erfolgreich.",
+        "active_role": role
+    }), 200
