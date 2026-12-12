@@ -1,7 +1,8 @@
 from functools import wraps
 import re
+import sqlite3
 
-from flask import Blueprint, g, request, jsonify
+from flask import Blueprint, g, request, jsonify, current_app
 
 from db import get_db_con
 from auth import login_required
@@ -89,3 +90,88 @@ def validate_profile_data():
     }
 
     return profile_data, None
+
+
+# Eigenes Betreuerprofil erstellen
+@bp.route("/profile", methods=["POST"])
+@sitter_required
+def create_profile():
+
+    # Profildaten überprüfen
+    profile_data, error = validate_profile_data()
+
+    if error:
+        return jsonify({"error": error}), 400
+
+    # Benutzer-ID aus dem angemeldeten Benutzer übernehmen
+    user_id = g.user["id"]
+
+    # Verbindung zur Datenbank herstellen
+    db_con = get_db_con()
+
+    try:
+
+        # Betreuerprofil speichern
+        cursor = db_con.execute(
+            """
+            INSERT INTO sitter_profiles (
+                user_id,
+                city,
+                bio,
+                experience,
+                accepts_dogs,
+                accepts_cats
+            )
+            VALUES (?, ?, ?, ?, ?, ?)
+            ON CONFLICT(user_id) DO NOTHING
+            """,
+            (
+                user_id,
+                profile_data["city"],
+                profile_data["bio"],
+                profile_data["experience"],
+                profile_data["accepts_dogs"],
+                profile_data["accepts_cats"]
+            )
+        )
+
+        # Überprüfen, ob bereits ein Profil vorhanden ist
+        if cursor.rowcount == 0:
+            db_con.rollback()
+
+            return jsonify({
+                "error": "Es existiert bereits ein Betreuerprofil."
+            }), 409
+
+        # Optionale Telefonnummer im Benutzerkonto speichern
+        if profile_data["phone"] is not None:
+
+            db_con.execute(
+                """
+                UPDATE users
+                SET phone = ?
+                WHERE id = ?
+                """,
+                (profile_data["phone"], user_id)
+            )
+
+        # Änderungen dauerhaft speichern
+        db_con.commit()
+
+    except sqlite3.Error:
+
+        # Änderungen bei einem Datenbankfehler rückgängig machen
+        db_con.rollback()
+
+        current_app.logger.exception(
+            "Fehler beim Erstellen des Betreuerprofils."
+        )
+
+        return jsonify({
+            "error": "Das Betreuerprofil konnte nicht gespeichert werden."
+        }), 500
+
+    return jsonify({
+        "message": "Betreuerprofil erfolgreich erstellt."
+    }), 201
+
