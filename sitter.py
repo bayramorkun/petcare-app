@@ -175,3 +175,144 @@ def create_profile():
         "message": "Betreuerprofil erfolgreich erstellt."
     }), 201
 
+
+
+# Eigenes Betreuerprofil abrufen
+@bp.route("/profile", methods=["GET"])
+@sitter_required
+def get_profile():
+
+    # Benutzer-ID des angemeldeten Benutzers übernehmen
+    user_id = g.user["id"]
+
+    try:
+
+        db_con = get_db_con()
+
+        # Benutzer- und Profildaten gemeinsam abrufen
+        profile = db_con.execute(
+            """
+            SELECT
+                users.id AS user_id,
+                users.name,
+                users.email,
+                users.phone,
+                sitter_profiles.city,
+                sitter_profiles.bio,
+                sitter_profiles.experience,
+                sitter_profiles.accepts_dogs,
+                sitter_profiles.accepts_cats
+            FROM sitter_profiles
+            JOIN users
+                ON sitter_profiles.user_id = users.id
+            WHERE sitter_profiles.user_id = ?
+            """,
+            (user_id,)
+        ).fetchone()
+
+    except sqlite3.Error:
+
+        current_app.logger.exception(
+            "Fehler beim Abrufen des Betreuerprofils."
+        )
+
+        return jsonify({
+            "error": "Das Betreuerprofil konnte nicht abgerufen werden."
+        }), 500
+
+    # Überprüfen, ob ein Profil vorhanden ist
+    if profile is None:
+        return jsonify({
+            "error": "Es wurde noch kein Betreuerprofil erstellt."
+        }), 404
+
+    # Profildaten zurückgeben
+    return jsonify({
+        "profile": dict(profile)
+    }), 200
+
+
+
+# Eigenes Betreuerprofil bearbeiten
+@bp.route("/profile/edit", methods=["POST"])
+@sitter_required
+def edit_profile():
+
+    # Profildaten überprüfen
+    profile_data, error = validate_profile_data()
+
+    if error:
+        return jsonify({"error": error}), 400
+
+    # Benutzer-ID des angemeldeten Benutzers übernehmen
+    user_id = g.user["id"]
+
+    db_con = None
+
+    try:
+
+        # Verbindung zur Datenbank herstellen
+        db_con = get_db_con()
+
+        # Vorhandenes Betreuerprofil aktualisieren
+        cursor = db_con.execute(
+            """
+            UPDATE sitter_profiles
+            SET
+                city = ?,
+                bio = ?,
+                experience = ?,
+                accepts_dogs = ?,
+                accepts_cats = ?
+            WHERE user_id = ?
+            """,
+            (
+                profile_data["city"],
+                profile_data["bio"],
+                profile_data["experience"],
+                profile_data["accepts_dogs"],
+                profile_data["accepts_cats"],
+                user_id
+            )
+        )
+
+        # Überprüfen, ob ein Profil vorhanden ist
+        if cursor.rowcount == 0:
+            db_con.rollback()
+
+            return jsonify({
+                "error": "Es wurde noch kein Betreuerprofil erstellt."
+            }), 404
+
+        # Telefonnummer im Benutzerkonto aktualisieren
+        db_con.execute(
+            """
+            UPDATE users
+            SET phone = ?
+            WHERE id = ?
+            """,
+            (profile_data["phone"], user_id)
+        )
+
+        # Änderungen dauerhaft speichern
+        db_con.commit()
+
+    except sqlite3.Error:
+
+        # Änderungen bei einem Datenbankfehler rückgängig machen
+        if db_con is not None:
+            db_con.rollback()
+
+        current_app.logger.exception(
+            "Fehler beim Bearbeiten des Betreuerprofils."
+        )
+
+        return jsonify({
+            "error": "Das Betreuerprofil konnte nicht aktualisiert werden."
+        }), 500
+
+    return jsonify({
+        "message": "Betreuerprofil erfolgreich bearbeitet."
+    }), 200
+
+
