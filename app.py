@@ -5,6 +5,8 @@ from flask import Flask, render_template
 import db
 from auth import auth
 
+import sitter
+
 app = Flask(__name__)
 
 # Secret Key für die sichere Session-Verwaltung
@@ -24,6 +26,7 @@ app.config["DATABASE"] = os.path.join(
 app.cli.add_command(db.init_db)
 app.teardown_appcontext(db.close_db_con)
 app.register_blueprint(auth)
+app.register_blueprint(sitter.bp)
 
 
 @app.route("/")

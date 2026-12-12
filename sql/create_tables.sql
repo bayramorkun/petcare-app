@@ -52,6 +52,9 @@ CREATE TABLE IF NOT EXISTS sitter_profiles (
     accepts_cats INTEGER NOT NULL DEFAULT 1
         CHECK (accepts_cats IN (0, 1)),
 
+    city TEXT NOT NULL
+    CHECK (length(city) BETWEEN 1 AND 50 AND trim(city) <> ''),    
+
     FOREIGN KEY (user_id)
         REFERENCES users(id)
         ON DELETE CASCADE
