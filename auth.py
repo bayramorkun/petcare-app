@@ -2,7 +2,7 @@ import re
 import sqlite3
 
 from functools import wraps
-from flask import Blueprint, request, jsonify, session, g
+from flask import Blueprint, request, jsonify, session, g, render_template, flash, redirect, url_for
 from werkzeug.security import generate_password_hash, check_password_hash
 
 from db import get_db_con
@@ -11,10 +11,20 @@ from db import get_db_con
 # Blueprint 
 auth = Blueprint("auth", __name__)
 
+# Formular bei einem Validierungsfehler erneut anzeigen
+def form_error(template, message, status=400):
+    flash(message, "error")
+    return render_template(template), status
+
 
 # Registrierung eines neuen Benutzers
-@auth.route("/register", methods=["POST"])
+@auth.route("/register", methods=["GET", "POST"])
 def register():
+
+      # Registrierungsformular anzeigen
+    if request.method == "GET":
+        return render_template("auth/register.html")
+
 
     # 1. Übermittelte Registrierungsdaten auslesen
     name = request.form.get("name", "").strip()
@@ -23,35 +33,41 @@ def register():
     password_confirm = request.form.get("password_confirm", "")
     role = request.form.get("role", "")
 
-    # 2. überprüfung
+    
+    # 2. Pflichtfelder überprüfen
     if not name or not email or not password or not password_confirm:
-        return jsonify({
-            "error": "Bitte alle Pflichtfelder ausfüllen."
-        }), 400
+        return form_error(
+            "auth/register.html",
+            "Bitte alle Pflichtfelder ausfüllen."
+        )
 
     # 3. E-Mail-Format überprüfen
     if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
-        return jsonify({
-            "error": "Bitte eine gültige E-Mail-Adresse eingeben."
-        }), 400
+        return form_error(
+            "auth/register.html",
+            "Bitte eine gültige E-Mail-Adresse eingeben."
+        )
 
     # 4. Mindestlänge des Passworts überprüfen
     if len(password) < 8:
-        return jsonify({
-            "error": "Das Passwort muss mindestens 8 Zeichen enthalten."
-        }), 400
+        return form_error(
+            "auth/register.html",
+            "Das Passwort muss mindestens 8 Zeichen enthalten."
+        )
 
     # 5. Passwörter vergleichen
     if password != password_confirm:
-        return jsonify({
-            "error": "Die Passwörter stimmen nicht überein."
-        }), 400
+        return form_error(
+            "auth/register.html",
+            "Die Passwörter stimmen nicht überein."
+        )
 
     # 6. Ausgewählte Rolle überprüfen
     if role not in ("owner", "sitter"):
-        return jsonify({
-            "error": "Bitte eine gültige Rolle auswählen."
-        }), 400
+        return form_error(
+            "auth/register.html",
+            "Bitte eine gültige Rolle auswählen."
+        )
 
     # 7. Rollenwerte für die Datenbank festlegen
     if role == "owner":
@@ -96,25 +112,29 @@ def register():
     except sqlite3.IntegrityError as error:
         db_con.rollback()
 
-        # Doppelte E-Mail-Adresse abfangen
+               # Doppelte E-Mail-Adresse abfangen
         if error.sqlite_errorcode == sqlite3.SQLITE_CONSTRAINT_UNIQUE:
-            return jsonify({
-                "error": "Diese E-Mail-Adresse ist bereits registriert."
-            }), 409
+            return form_error(
+                "auth/register.html",
+                "Diese E-Mail-Adresse ist bereits registriert.",
+                409
+            )
 
         raise
 
-    # 11. Erfolgreiche Registrierung bestätigen
-    return jsonify({
-        "message": "Registrierung erfolgreich."
-    }), 201
-
+       # 11. Erfolgreiche Registrierung bestätigen
+    flash("Registrierung erfolgreich. Du kannst dich jetzt anmelden.", "success")
+    return redirect(url_for("auth.login"), code=303)
 
 
 
 # Anmeldung eines registrierten Benutzers
-@auth.route("/login", methods=["POST"])
+@auth.route("/login", methods=["GET", "POST"])
 def login():
+
+    # Anmeldeformular anzeigen
+    if request.method == "GET":
+        return render_template("auth/login.html")
 
     # 1. Anmeldedaten auslesen
     email = request.form.get("email", "").strip().lower()
@@ -122,9 +142,10 @@ def login():
 
     # 2. Pflichtfelder überprüfen
     if not email or not password:
-        return jsonify({
-            "error": "Bitte E-Mail-Adresse und Passwort eingeben."
-        }), 400
+        return form_error(
+            "auth/login.html",
+            "Bitte E-Mail-Adresse und Passwort eingeben."
+        )
 
     # 3. Benutzer anhand der E-Mail-Adresse suchen
     db_con = get_db_con()
@@ -142,9 +163,11 @@ def login():
     if user is None or not check_password_hash(
         user["password_hash"], password
     ):
-        return jsonify({
-            "error": "E-Mail-Adresse oder Passwort ist falsch."
-        }), 401
+        return form_error(
+            "auth/login.html",
+            "E-Mail-Adresse oder Passwort ist falsch.",
+            401
+        )
 
     # 5. Vorherige Session leeren
     session.clear()
@@ -152,12 +175,8 @@ def login():
     # 6. Benutzer-ID in der Session speichern
     session["user_id"] = user["id"]
 
-    # 7. Erfolgreiche Anmeldung bestätigen
-    return jsonify({
-        "message": "Login erfolgreich."
-    }), 200
-
-
+    # 7. Zum Dashboard weiterleiten
+    return redirect(url_for("home"), code=303)
 
 
 # Angemeldeten Benutzer bei jeder Anfrage ermitteln
@@ -213,7 +232,7 @@ def login_required(view):
 
 
 
-
+#
 # Angemeldeten Benutzer abmelden
 @auth.route("/logout", methods=["POST"])
 def logout():
@@ -222,10 +241,10 @@ def logout():
     session.clear()
 
     # Erfolgreiche Abmeldung bestätigen
-    return jsonify({
-        "message": "Logout erfolgreich."
-    }), 200
+    flash("Du wurdest erfolgreich abgemeldet.", "success")
 
+    # Zur Login-Seite weiterleiten
+    return redirect(url_for("auth.login"), code=303)
 
 
 
@@ -237,11 +256,10 @@ def switch_role():
     # 1. Gewünschte Rolle auslesen
     role = request.form.get("role", "")
 
-    # 2. Ausgewählte Rolle überprüfen
+       # 2. Ausgewählte Rolle überprüfen
     if role not in ("owner", "sitter"):
-        return jsonify({
-            "error": "Bitte eine gültige Rolle auswählen."
-        }), 400
+        flash("Bitte eine gültige Rolle auswählen.", "error")
+        return redirect(url_for("home"), code=303)
 
     # 3. ID des angemeldeten Benutzers ermitteln
     user_id = g.user["id"]
@@ -275,8 +293,6 @@ def switch_role():
     # 6. Änderungen dauerhaft speichern
     db_con.commit()
 
-    # 7. Erfolgreichen Rollenwechsel bestätigen
-    return jsonify({
-        "message": "Rollenwechsel erfolgreich.",
-        "active_role": role
-    }), 200
+       # 7. Erfolgreichen Rollenwechsel bestätigen
+    flash("Deine Rolle wurde erfolgreich gewechselt.", "success")
+    return redirect(url_for("home"), code=303)

@@ -1,6 +1,6 @@
 
 import os
-from flask import Flask, render_template
+from flask import Flask, render_template, g, redirect, url_for
 
 import db
 from auth import auth
@@ -26,13 +26,20 @@ app.config["DATABASE"] = os.path.join(
 app.cli.add_command(db.init_db)
 app.teardown_appcontext(db.close_db_con)
 app.register_blueprint(auth)
+
 app.register_blueprint(sitter.bp)
 
 
+# Startseite von PetCare
 @app.route("/")
 def home():
-    return render_template("index.html", name="Kommilitone")
 
+    # Nicht angemeldete Benutzer zum Login weiterleiten
+    if g.user is None:
+        return redirect(url_for("auth.login"))
+
+    # Startseite für angemeldete Benutzer anzeigen
+    return render_template("index.html", active_page="dashboard")
 
 if __name__ == "__main__":
     app.run(debug=True)
