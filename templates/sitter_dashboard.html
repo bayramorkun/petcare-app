@@ -1,0 +1,210 @@
+{# Betreuer-Dashboard (Entwurf: docs/assets/images/03-Dashboard-Haustierbetreuer.png)
+   Erwartet: open_requests, my_applications, filter_city, filter_species #}
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}Dashboard{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{# "2026-11-12" wird zu "12.11.2026" #}
+{% macro datum(d) %}
+    {{ d[8:10] }}.{{ d[5:7] }}.{{ d[:4] }}
+{% endmacro %}
+
+{# Status aus der Tabelle applications -> Anzeigetext #}
+{% set status_text = {
+    'pending': 'Rückmeldung ausstehend',
+    'accepted': 'Bestätigt',
+    'rejected': 'Abgelehnt',
+    'withdrawn': 'Zurückgezogen'
+} %}
+
+{# species wird in der DB englisch gespeichert #}
+{% set tierart = {'dog': 'Hund', 'cat': 'Katze'} %}
+
+{% block content %}
+
+{% set anzahl_offen = open_requests | length %}
+{% set anzahl_interessen = my_applications | length %}
+{# nur Bewerbungen, die der Besitzer angenommen hat #}
+{% set anzahl_bestaetigt = my_applications | selectattr('status', 'equalto', 'accepted') | list | length %}
+{# nur der Vorname für die Begrüßung #}
+{% set vorname = g.user.name.split()[0] if g.user.name else '' %}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Dein Überblick</span>
+        <h1>Hallo {{ vorname }}!</h1>
+        <p class="lead">Finde Betreuungsanfragen in deiner Nähe.</p>
+    </div>
+
+    {# springt zur Liste weiter unten, eine eigene Seite gibt es nicht #}
+    <a href="#anfragen" class="btn btn-light">
+        {{ icon('search') }}
+        Alle Anfragen ansehen
+    </a>
+</div>
+
+<div class="stats">
+
+    <div class="card stat">
+        <div class="stat-head">
+            Offene Anfragen
+            {{ icon('search', 22) }}
+        </div>
+        <div class="stat-value">{{ anzahl_offen }}</div>
+        <span class="muted small">
+            {% if filter_city %}In {{ filter_city }} und deiner Umgebung{% else %}Insgesamt auf PetCare{% endif %}
+        </span>
+    </div>
+
+    <div class="card stat">
+        <div class="stat-head">
+            Meine Interessen
+            {{ icon('bookmark', 22) }}
+        </div>
+        <div class="stat-value">{{ anzahl_interessen }}</div>
+        <span class="muted small">Deine gesendeten Rückmeldungen</span>
+    </div>
+
+    <div class="card stat">
+        <div class="stat-head">
+            Bestätigt
+            {{ icon('check-circle', 22) }}
+        </div>
+        <div class="stat-value">{{ anzahl_bestaetigt }}</div>
+        <span class="muted small">
+            {% if anzahl_bestaetigt == 1 %}
+                Eine gemeinsame Betreuung geplant
+            {% else %}
+                {{ anzahl_bestaetigt }} gemeinsame Betreuungen geplant
+            {% endif %}
+        </span>
+    </div>
+
+</div>
+
+<div class="grid">
+
+    <div class="col-main">
+        <section id="anfragen">
+
+            <div class="section-head">
+                <h2>Offene Betreuungsanfragen</h2>
+                <span class="muted">{{ anzahl_offen }} gefunden</span>
+            </div>
+
+            {# Filter per GET an dieselbe Seite, die Werte bleiben nach dem Absenden stehen #}
+            <form class="filters" method="get">
+
+                <label class="filter-select">
+                    {{ icon('pin', 18) }}
+                    <input type="text" name="city" placeholder="Stadt"
+                           value="{{ filter_city or '' }}">
+                </label>
+
+                <label class="filter-select">
+                    <select name="species">
+                        <option value="">Alle Tierarten</option>
+                        <option value="dog" {% if filter_species == 'dog' %}selected{% endif %}>Hund</option>
+                        <option value="cat" {% if filter_species == 'cat' %}selected{% endif %}>Katze</option>
+                    </select>
+                    {{ icon('chevron-down', 18) }}
+                </label>
+
+                <button type="submit" class="btn btn-dark btn-sm">Filtern</button>
+            </form>
+
+            {# bewusst ohne Kontaktdaten, die gibt es erst nach der Bestätigung #}
+            {% for anfrage in open_requests %}
+                <article class="card item">
+
+                    <div class="item-top">
+                        <span class="pet-icon">
+                            {{ icon(anfrage.species, 26) }}
+                        </span>
+
+                        <div class="item-body">
+                            <h3>{{ tierart[anfrage.species] }} – Betreuung gesucht</h3>
+                            <div class="meta">
+                                <span>
+                                    {{ icon('calendar', 18) }}
+                                    {{ datum(anfrage.start_date) }} – {{ datum(anfrage.end_date) }}
+                                </span>
+                                <span>
+                                    {{ icon('pin', 18) }}
+                                    {{ anfrage.city }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <span class="badge">Offen</span>
+                    </div>
+
+                    {% if anfrage.description %}
+                        <p class="item-text">{{ anfrage.description }}</p>
+                    {% endif %}
+
+                    <div class="item-footer">
+                        <span class="muted small">
+                            {{ anfrage.pet_name }}{% if anfrage.breed %} · {{ anfrage.breed }}{% endif %}
+                        </span>
+
+                        {# TODO: Link zur Detailseite der Anfrage (Arian) #}
+                        <a href="#" class="btn btn-light">
+                            {{ icon('arrow-up-right', 18) }}
+                            Details ansehen
+                        </a>
+                    </div>
+
+                </article>
+            {% else %}
+                <div class="card empty">
+                    Gerade gibt es keine offenen Anfragen. Schau später nochmal vorbei!
+                </div>
+            {% endfor %}
+
+        </section>
+    </div>
+
+    <aside class="col-side">
+
+        {# die 3 neuesten Bewerbungen, die Abfrage sortiert schon nach Datum #}
+        <div class="card">
+            <div class="section-head">
+                <h3>Meine Interessen</h3>
+                <span class="muted small">{{ anzahl_interessen }}</span>
+            </div>
+
+            <ul class="side-list">
+                {% for bewerbung in my_applications[:3] %}
+                    <li>
+                        <span>
+                            {{ tierart[bewerbung.species] }} · {{ datum(bewerbung.start_date) }} – {{ datum(bewerbung.end_date) }}
+                        </span>
+                        <small class="muted">{{ status_text[bewerbung.status] }}</small>
+                    </li>
+                {% else %}
+                    <li class="muted">Du hast dich noch auf keine Anfrage gemeldet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="card card-dark">
+            {{ icon('user-check', 28) }}
+            <h3 class="big">Ein Profil, das Vertrauen schafft.</h3>
+            <p class="dim">
+                Zeige deine Erfahrung mit Tieren und erzähle,
+                was dir bei der Betreuung wichtig ist.
+            </p>
+            <a href="{{ url_for('sitter.get_profile') }}" class="link-arrow">
+                Mein Profil bearbeiten
+                {{ icon('arrow-up-right', 16) }}
+            </a>
+        </div>
+
+    </aside>
+
+</div>
+
+{% endblock %}

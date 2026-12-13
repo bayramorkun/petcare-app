@@ -287,11 +287,7 @@ input:focus { outline: 2px solid var(--dark); outline-offset: -1px; }
 
 .apply-form { display: flex; gap: 12px; }
 
-/* Formulare "Manuell aufrufen" auf der Testseite */
-.manual { display: flex; flex-direction: column; gap: 10px; padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--border); }
-.manual .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.manual label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
-.manual .btn { align-self: flex-start; }
+
 
 /*  Meldungen  */
 /* flash()-Meldungen aus Flask, Klasse kommt von der Kategorie (success / error) */
@@ -305,14 +301,7 @@ input:focus { outline: 2px solid var(--dark); outline-offset: -1px; }
 .flash-success { background: var(--success-bg); color: var(--success); }
 .flash-error { background: var(--error-bg); color: var(--error); }
 
-/*  Tabellen  */
-/* nur für die DB-Ansicht auf der Testseite */
-.table-card h3 { display: flex; align-items: center; gap: 10px; font-size: 16px; margin-bottom: 14px; font-family: ui-monospace, Consolas, monospace; }
-.table-wrap { overflow-x: auto; } /* bei vielen Spalten seitlich scrollen statt Layout kaputt */
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-th { color: var(--muted); font-weight: 500; }
-tr:last-child td { border-bottom: 0; }
+
 
 /*  Responsive  */
 /* kleinere Bildschirme: rechte Spalte rutscht unter den Inhalt */
@@ -328,4 +317,357 @@ tr:last-child td { border-bottom: 0; }
     .stats { grid-template-columns: 1fr; }
     .topbar, .content { padding-left: 22px; padding-right: 22px; }
     .apply-form { flex-direction: column; }
+}
+
+
+/* Anmeldelayout – Login und Registrierung */
+
+/* Zentriert den Anmeldebereich auf dem Bildschirm */
+.auth-layout {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+}
+
+/* Begrenzt die Breite des Anmeldebereichs */
+.auth-container {
+    width: 100%;
+    max-width: 500px;
+}
+
+/* PetCare-Logo oberhalb der Karte */
+.auth-brand {
+    justify-content: center;
+    padding: 0;
+    margin-bottom: 32px;
+}
+
+/* Karte für Login und Registrierung */
+.auth-card {
+    padding: 36px;
+}
+
+/* Überschrift und Beschreibung */
+.auth-heading {
+    margin-bottom: 28px;
+}
+
+.auth-heading h1 {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
+}
+
+.auth-heading p {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+/* Verlinkung zwischen Login und Registrierung */
+.auth-footer {
+    margin-top: 26px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.auth-footer a {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
+
+/* Darstellung auf kleinen Bildschirmen */
+@media (max-width: 600px) {
+    .auth-layout {
+        padding: 24px 16px;
+    }
+
+    .auth-card {
+        padding: 24px;
+    }
+
+    .auth-heading h1 {
+        font-size: 26px;
+    }
+}
+
+
+
+/* Gemeinsame Formularstile */
+
+/* Vertikale Anordnung der Formularfelder */
+.form-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Beschriftung und Eingabefeld */
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.form-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+/* Einheitliche Eingabefelder */
+.form-field input:not([type="checkbox"]):not([type="radio"]),
+.form-field textarea,
+.form-field select {
+    width: 100%;
+    padding: 12px 14px;
+    font: inherit;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+}
+
+/* Markierung des ausgewählten Eingabefelds */
+.form-field input:focus,
+.form-field textarea:focus,
+.form-field select:focus {
+    outline: 2px solid var(--dark);
+    outline-offset: -1px;
+}
+
+/* Platzhalter */
+.form-field input::placeholder,
+.form-field textarea::placeholder {
+    color: var(--muted);
+}
+
+/* Nicht bearbeitbare Eingabefelder */
+.form-field input[readonly] {
+    background: var(--surface-muted);
+    color: var(--muted);
+}
+
+/* Mehrzeilige Eingabefelder */
+.form-field textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+/* Hinweise unter Eingabefeldern */
+.form-hint {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+/* Fehlermeldungen einzelner Formularfelder */
+.form-error {
+    font-size: 13px;
+    color: var(--error);
+}
+
+.form-field [aria-invalid="true"] {
+    border-color: var(--error);
+}
+
+/* Formularfelder nebeneinander */
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+/* Formularbuttons */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+/* Button über die gesamte Formularbreite */
+.btn-block {
+    width: 100%;
+}
+
+
+
+/* Rollenwahl und Auswahlfelder */
+
+.choice-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+/* Einzelne auswählbare Karte */
+.choice-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+.choice-option:hover {
+    background: var(--surface-muted);
+}
+
+/* Ausgewählte Karte hervorheben */
+.choice-option:has(input:checked) {
+    border-color: var(--dark);
+    background: var(--surface-muted);
+}
+
+/* Radio-Buttons und Checkboxen */
+.choice-option input[type="radio"],
+.choice-option input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 3px 0 0;
+    accent-color: var(--dark);
+    flex-shrink: 0;
+}
+
+.choice-content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.choice-content strong {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.choice-content small {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+
+/* Erweiterungen der Sidebar */
+
+/* Button zum Rollenwechsel */
+.role-switch-button {
+    width: 100%;
+    margin-top: 12px;
+}
+
+/* Sichtbarer Tastaturfokus bei der Rollenwahl */
+.area-switch select:focus-visible {
+    outline: 2px solid var(--dark);
+    outline-offset: 3px;
+}
+
+/* Noch nicht verbundene Navigationspunkte */
+.nav-disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.nav-disabled:hover {
+    background: transparent;
+}
+
+/* Abmeldebutton */
+.logout-button {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    padding: 8px;
+    border-radius: var(--radius-sm);
+    font: inherit;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+}
+
+.logout-button:hover {
+    background: var(--surface-muted);
+}
+
+.sidebar-user-info {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+
+/* Responsive Formular- und Sidebar-Erweiterungen */
+
+@media (max-width: 900px) {
+
+    /* Logout muss auch mobil erreichbar bleiben */
+    .sidebar-bottom {
+        display: block;
+        padding-top: 20px;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .form-row,
+    .choice-group {
+        grid-template-columns: 1fr;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .form-actions .btn {
+        width: 100%;
+    }
+}
+
+/* Betreuer-Dashboard */
+
+/* Filterleiste über den Anfragen */
+.filters { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.filter-select {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 16px;
+}
+/* Rahmen kommt schon vom label, deswegen hier weg */
+.filter-select input, .filter-select select {
+    border: 0; background: transparent;
+    font: inherit; font-size: 15px; color: var(--text);
+    padding: 0; width: auto;
+    appearance: none;
+}
+.filter-select input { width: 120px; }
+.filter-select input:focus, .filter-select select:focus { outline: none; }
+.filter-select:focus-within { outline: 2px solid var(--dark); outline-offset: -1px; }
+
+/* unten in der Karte: links Haustier, rechts Button */
+.item-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+/* Liste in der Karte "Meine Interessen" */
+.side-list { list-style: none; margin: 20px 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+.side-list li { display: flex; flex-direction: column; gap: 4px; }
+.side-list small { font-size: 14px; }
+
+/* Link mit Pfeil dahinter */
+.link-arrow { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+.link-arrow:hover { text-decoration: underline; }
+.card-dark .link-arrow { margin-top: 22px; color: #fff; }
+.card-dark .big { line-height: 1.2; }
+
+@media (max-width: 600px) {
+    .item-footer { flex-direction: column; align-items: flex-start; }
 }
