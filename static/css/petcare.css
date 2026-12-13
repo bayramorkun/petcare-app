@@ -1,0 +1,331 @@
+/* PetCare – Basis-Styles nach den Entwürfen in docs/assets/images
+   wird in base.html eingebunden, gilt also für alle Seiten die davon erben
+   kein Bootstrap
+   
+/* Farben usw. als Variablen, dann muss man bei Änderungen nur hier oben was anpassen
+   benutzen mit var(--name) */
+:root {
+    --bg: #f5f5f4;            /* hellgrau, Hintergrund vom Inhaltsbereich */
+    --surface: #ffffff;
+    --surface-muted: #f4f4f3; /* für graue Boxen in Karten (Nachricht, Hilfe-Box) */
+    --border: #e7e6e4;
+    --text: #1c1c1d;
+    --muted: #6e6e6e;
+    --dark: #222325;          /* fast schwarz, Buttons + aktiver Menüpunkt */
+    --dark-text: #f4f4f4;
+    --dark-dim: #b5b5b5;
+    /* grün/rot nur für Meldungen und Status-Badges */
+    --success: #1f7a4d;
+    --success-bg: #e8f4ec;
+    --error: #b42318;
+    --error-bg: #fdecea;
+    --radius: 14px;
+    --radius-sm: 10px;
+    --sidebar-w: 316px;
+}
+
+/* padding + border zählen zur Breite dazu, sonst wird alles zu breit */
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+    /* Inter kommt von Google Fonts (siehe base.html), falls das nicht lädt -> Systemschrift */
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Browser-Standards zurücksetzen (blaue Links, Abstände bei Überschriften) */
+a { color: inherit; text-decoration: none; }
+h1, h2, h3 { margin: 0; letter-spacing: -0.01em; }
+p { margin: 0; }
+.icon { flex-shrink: 0; } /* sonst werden die Icons in flex-Zeilen gequetscht */
+
+/*  Layout  */
+/* Sidebar links, Rest rechts daneben */
+.layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 36px 26px 26px;
+    display: flex;
+    flex-direction: column;
+    /* bleibt beim Scrollen stehen */
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+/* min-width: 0 braucht man, sonst laufen breite Tabellen aus dem Layout raus */
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+/*  Sidebar  */
+/* Logo oben links */
+.brand { display: flex; align-items: center; gap: 14px; padding: 0 12px; margin-bottom: 44px; }
+.brand-logo {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: var(--dark); color: #fff;
+    display: grid; place-items: center;
+}
+.brand-name { font-size: 26px; font-weight: 500; letter-spacing: -0.02em; }
+
+/* kleine graue Überschrift in Großbuchstaben, z.B. "MEIN BEREICH" / "NACHRICHT AN DICH" */
+.eyebrow {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+/* graue Box mit dem Dropdown zum User wechseln */
+.area-switch {
+    background: var(--surface-muted);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 44px;
+}
+.area-switch-row { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.area-switch select {
+    flex: 1; min-width: 0;
+    appearance: none; /* Standard-Pfeil vom Browser weg, wir haben ein eigenes Icon */
+    border: 0; background: transparent;
+    font: inherit; font-size: 15px; color: var(--text);
+    cursor: pointer; padding: 0;
+    text-overflow: ellipsis;
+}
+.area-switch select:focus { outline: none; }
+
+.nav { display: flex; flex-direction: column; gap: 8px; }
+.nav-item {
+    display: flex; align-items: center; gap: 16px;
+    padding: 16px 18px;
+    border-radius: var(--radius-sm);
+    color: #4a4a4a;
+    font-size: 16px;
+    transition: background .15s;
+}
+.nav-item:hover { background: var(--surface-muted); }
+.nav-item.active { background: var(--dark); color: #fff; } /* aktuelle Seite, wie in den Entwürfen dunkel */
+
+/* margin-top: auto schiebt Hilfe-Box und User ganz nach unten */
+.sidebar-bottom { margin-top: auto; padding-top: 32px; }
+.help-box {
+    background: var(--surface-muted);
+    border-radius: var(--radius-sm);
+    padding: 20px 22px;
+    margin-bottom: 28px;
+}
+.help-box p { margin: 12px 0 6px; font-size: 16px; }
+.help-box a { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 14px; }
+
+.sidebar-user { display: flex; align-items: center; gap: 14px; }
+.sidebar-user strong { display: block; font-weight: 600; }
+.sidebar-user small { color: var(--muted); font-size: 13px; }
+.sidebar-user-logout { margin-left: auto; color: #555; }
+
+/* runder Kreis mit Initialen (AK, MM...) */
+.avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: #ececeb;
+    display: inline-grid; place-items: center;
+    font-size: 14px; font-weight: 600;
+    flex-shrink: 0;
+}
+.avatar-lg { width: 58px; height: 58px; font-size: 18px; }
+
+/*  Topbar  */
+.topbar {
+    height: 112px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 52px;
+}
+.breadcrumb { display: flex; align-items: center; gap: 14px; color: var(--muted); }
+.breadcrumb strong { color: var(--text); font-weight: 500; }
+.topbar-right { display: flex; align-items: center; gap: 30px; color: var(--muted); }
+.topbar-location { display: inline-flex; align-items: center; gap: 8px; }
+.topbar-bell { color: var(--text); display: inline-flex; }
+
+/*  Content  */
+/* max-width damit es auf riesigen Bildschirmen nicht zu breit wird */
+.content { padding: 56px 52px 72px; max-width: 1500px; width: 100%; }
+
+/* Überschrift oben + Button rechts daneben */
+.page-head {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;
+    margin-bottom: 40px;
+}
+.page-head h1 { font-size: 40px; font-weight: 700; letter-spacing: -0.03em; margin: 10px 0 12px; }
+.lead { color: var(--muted); font-size: 17px; }
+
+/* weiße Karte mit Rahmen, wird fast überall benutzt */
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 26px 28px;
+}
+.card h3 { font-size: 20px; font-weight: 600; }
+
+/* dunkle Variante, z.B. "Nächste Betreuung" / "Der nächste Schritt" in den Entwürfen */
+.card-dark { background: var(--dark); border-color: var(--dark); color: var(--dark-text); }
+.card-dark h3 { margin: 16px 0 10px; font-weight: 500; }
+.card-dark .dim { color: var(--dark-dim); }
+.card-dark .big { font-size: 30px; font-weight: 500; letter-spacing: -0.02em; margin: 18px 0 6px; }
+.card-dark .stat-head { color: var(--dark-dim); }
+
+/* die 3 Kacheln mit den Zahlen nebeneinander */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-bottom: 40px; }
+.stat-head { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 16px; }
+.stat-value { font-size: 44px; font-weight: 400; margin: 18px 0 10px; }
+.stat small { color: var(--muted); font-size: 13px; font-family: ui-monospace, Consolas, monospace; }
+
+/* 2 Spalten: links Hauptinhalt, rechts schmale Spalte mit 420px */
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 32px; align-items: start; }
+.col-main { display: flex; flex-direction: column; gap: 44px; }
+.col-main section { display: flex; flex-direction: column; gap: 20px; }
+/* rechte Spalte scrollt mit, bleibt aber oben hängen */
+.col-side { display: flex; flex-direction: column; gap: 26px; position: sticky; top: 24px; }
+
+.section-head { display: flex; justify-content: space-between; align-items: baseline; }
+.section-head h2 { font-size: 22px; font-weight: 600; }
+
+/* kleine Hilfsklassen */
+.muted { color: var(--muted); }
+.small { font-size: 13px; font-weight: 400; }
+.with-icon { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.empty { color: var(--muted); text-align: center; padding: 36px; }
+
+/*  Listeneinträge  */
+/* eine Karte pro Anfrage / Bewerbung: Icon links, Text Mitte, Badge rechts */
+.item { display: flex; flex-direction: column; gap: 18px; }
+.item-top { display: flex; align-items: center; gap: 18px; }
+.item-body { flex: 1; min-width: 0; }
+.item-body h3 { font-size: 19px; font-weight: 500; margin-bottom: 4px; }
+/* graues Quadrat mit Pfote */
+.pet-icon {
+    width: 56px; height: 56px; border-radius: 12px;
+    background: var(--surface-muted);
+    display: grid; place-items: center; flex-shrink: 0;
+}
+.meta { display: flex; flex-wrap: wrap; gap: 6px 24px; color: var(--muted); }
+.meta span { display: inline-flex; align-items: center; gap: 8px; }
+.item-text { color: #444; padding-top: 16px; border-top: 1px solid var(--border); }
+.item-actions { display: flex; justify-content: flex-end; gap: 12px; }
+
+/* graue Box für die Nachricht vom Betreuer */
+.note { background: var(--surface-muted); border-radius: var(--radius-sm); padding: 16px 22px; }
+.note .eyebrow { margin-bottom: 6px; }
+
+/* ein Bewerber: Avatar | Name + Nachricht | Status, Buttons darunter */
+.applicant {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 6px 18px;
+    align-items: center;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+}
+.applicant-body strong { display: block; font-size: 17px; font-weight: 600; }
+.applicant-msg { margin-top: 6px; color: #444; }
+/* 2 / -1 = von der 2. Spalte bis ganz rechts, also unter Name und Badge */
+.applicant-actions { grid-column: 2 / -1; display: flex; justify-content: flex-end; gap: 10px; }
+
+/*  Badges  */
+/* die runden "Pillen" (Offen, Ausstehend, 3 Interessenten...)
+   badge-accepted usw. passen zu den Status-Werten aus der DB, im Template einfach badge-{{ status }} */
+.badge {
+    display: inline-flex; align-items: center;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--surface-muted);
+    font-size: 14px; white-space: nowrap;
+}
+.badge-dark { background: var(--dark); color: #fff; }
+.badge-accepted { background: var(--success-bg); color: var(--success); }
+.badge-rejected, .badge-withdrawn { background: var(--error-bg); color: var(--error); }
+
+/*  Buttons & Formulare  */
+/* btn-dark = Hauptaktion (Akzeptieren), btn-light = Nebenaktion (Profil ansehen) */
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 14px 26px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    font: inherit; font-size: 16px;
+    cursor: pointer;
+    transition: opacity .15s, background .15s;
+    white-space: nowrap;
+}
+.btn-sm { padding: 9px 16px; font-size: 14px; gap: 8px; }
+.btn-dark { background: var(--dark); color: #fff; }
+.btn-dark:hover { opacity: .88; }
+.btn-light { background: var(--surface); border-color: var(--border); color: var(--text); }
+.btn-light:hover { background: var(--surface-muted); }
+
+input[type="text"], input[type="number"] {
+    width: 100%;
+    font: inherit; font-size: 15px;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+}
+input:focus { outline: 2px solid var(--dark); outline-offset: -1px; }
+
+.apply-form { display: flex; gap: 12px; }
+
+/* Formulare "Manuell aufrufen" auf der Testseite */
+.manual { display: flex; flex-direction: column; gap: 10px; padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--border); }
+.manual .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.manual label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+.manual .btn { align-self: flex-start; }
+
+/*  Meldungen  */
+/* flash()-Meldungen aus Flask, Klasse kommt von der Kategorie (success / error) */
+.flashes { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+.flash {
+    display: flex; align-items: center; gap: 12px;
+    padding: 14px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+}
+.flash-success { background: var(--success-bg); color: var(--success); }
+.flash-error { background: var(--error-bg); color: var(--error); }
+
+/*  Tabellen  */
+/* nur für die DB-Ansicht auf der Testseite */
+.table-card h3 { display: flex; align-items: center; gap: 10px; font-size: 16px; margin-bottom: 14px; font-family: ui-monospace, Consolas, monospace; }
+.table-wrap { overflow-x: auto; } /* bei vielen Spalten seitlich scrollen statt Layout kaputt */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; }
+tr:last-child td { border-bottom: 0; }
+
+/*  Responsive  */
+/* kleinere Bildschirme: rechte Spalte rutscht unter den Inhalt */
+@media (max-width: 1280px) {
+    .grid { grid-template-columns: 1fr; }
+    .col-side { position: static; }
+}
+/* Handy / ganz schmal: Sidebar oben statt links, Kacheln untereinander */
+@media (max-width: 900px) {
+    .layout { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: static; }
+    .sidebar-bottom { display: none; }
+    .stats { grid-template-columns: 1fr; }
+    .topbar, .content { padding-left: 22px; padding-right: 22px; }
+    .apply-form { flex-direction: column; }
+}

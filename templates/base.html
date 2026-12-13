@@ -1,0 +1,99 @@
+{# Basis-Layout. Kindseiten: {% extends "base.html" %} #}
+
+{% from "_icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}PetCare{% endblock %} · PetCare</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/petcare.css') }}">
+</head>
+<body>
+<div class="layout">
+
+    {#  Sidebar  #}
+    <aside class="sidebar">
+        <a class="brand" href="{{ url_for('testseite') }}">
+            <span class="brand-logo">{{ icon('paw', 22) }}</span>
+            <span class="brand-name">PetCare</span>
+        </a>
+
+        <form class="area-switch" method="post" action="{{ url_for('switch_user') }}">
+            <label class="eyebrow" for="user_id">Testen als</label>
+            <div class="area-switch-row">
+                <select id="user_id" name="user_id" onchange="this.form.submit()">
+                    {% for u in all_users %}
+                        <option value="{{ u.id }}" {% if u.id == user.id %}selected{% endif %}>
+                            #{{ u.id }} {{ u.name }} –
+                            {% if u.is_owner and u.is_sitter %}Besitzer &amp; Betreuer{% elif u.is_owner %}Haustierbesitzer{% else %}Haustierbetreuer{% endif %}
+                        </option>
+                    {% endfor %}
+                </select>
+                {{ icon('chevrons', 16) }}
+            </div>
+        </form>
+
+        <nav class="nav">
+            {% set active = active_page | default('') %}
+            <a href="#" class="nav-item {% if active == 'dashboard' %}active{% endif %}">{{ icon('dashboard') }} Dashboard</a>
+            <a href="#" class="nav-item {% if active == 'anfragen' %}active{% endif %}">{{ icon('calendar') }} Meine Anfragen</a>
+            <a href="#" class="nav-item {% if active == 'nachrichten' %}active{% endif %}">{{ icon('message') }} Nachrichten</a>
+            <a href="#" class="nav-item {% if active == 'profil' %}active{% endif %}">{{ icon('user') }} Profil</a>
+            <a href="{{ url_for('testseite') }}" class="nav-item {% if active == 'test' %}active{% endif %}">{{ icon('flask') }} Testseite</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="help-box">
+                {{ icon('help', 24) }}
+                <p>Wir sind für dich da.</p>
+                <a href="#">Hilfe &amp; Kontakt {{ icon('arrow-up-right', 14) }}</a>
+            </div>
+            <div class="sidebar-user">
+                <span class="avatar">{{ user.name | initialen }}</span>
+                <div>
+                    <strong>{{ user.name }}</strong>
+                    <small>Abmelden</small>
+                </div>
+                <span class="sidebar-user-logout">{{ icon('logout') }}</span>
+            </div>
+        </div>
+    </aside>
+
+    {#  Hauptbereich  #}
+    <div class="main">
+        <header class="topbar">
+            <nav class="breadcrumb">
+                <span>Mein PetCare</span>
+                {{ icon('chevron-right', 16) }}
+                <strong>{% block breadcrumb %}Dashboard{% endblock %}</strong>
+            </nav>
+            <div class="topbar-right">
+                <span class="topbar-location">{{ icon('pin') }} Berlin</span>
+                <span class="topbar-bell">{{ icon('bell', 22) }}</span>
+                <span class="avatar">{{ user.name | initialen }}</span>
+            </div>
+        </header>
+
+        <main class="content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flashes">
+                        {% for category, message in messages %}
+                            <div class="flash flash-{{ category }}">
+                                {{ icon('check-circle' if category == 'success' else 'alert', 18) }}
+                                <span>{{ message }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+</body>
+</html>
