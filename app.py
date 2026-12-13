@@ -6,6 +6,7 @@ import db
 from auth import auth
 
 import sitter
+import pets 
 
 app = Flask(__name__)
 
@@ -27,8 +28,7 @@ app.cli.add_command(db.init_db)
 app.teardown_appcontext(db.close_db_con)
 app.register_blueprint(auth)
 app.register_blueprint(sitter.bp)
-
-
+app.register_blueprint(pets.bp)
 @app.route("/")
 def home():
     return render_template("index.html", name="Kommilitone")
