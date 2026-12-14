@@ -150,8 +150,8 @@
                             {{ anfrage.pet_name }}{% if anfrage.breed %} · {{ anfrage.breed }}{% endif %}
                         </span>
 
-                        {# TODO: Link zur Detailseite der Anfrage (Arian) #}
-                        <a href="#" class="btn btn-light">
+                        {# Link zur Detailseite der Anfrage #}
+                        <a href="{{ url_for('applications.request_details', request_id=anfrage.id) }}" class="btn btn-light">
                             {{ icon('arrow-up-right', 18) }}
                             Details ansehen
                         </a>

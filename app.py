@@ -6,6 +6,7 @@ import db
 from auth import auth
 
 import sitter
+import applications
 
 app = Flask(__name__)
 
@@ -28,6 +29,7 @@ app.teardown_appcontext(db.close_db_con)
 app.register_blueprint(auth)
 
 app.register_blueprint(sitter.bp)
+app.register_blueprint(applications.bp)
 
 
 # Startseite von PetCare
@@ -37,6 +39,9 @@ def home():
     # Nicht angemeldete Benutzer zum Login weiterleiten
     if g.user is None:
         return redirect(url_for("auth.login"))
+
+    if g.user["active_role"] == "sitter":
+        return redirect(url_for("applications.dashboard"))
 
     # Startseite für angemeldete Benutzer anzeigen
     return render_template("index.html", active_page="dashboard")

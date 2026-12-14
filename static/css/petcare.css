@@ -287,7 +287,11 @@ input:focus { outline: 2px solid var(--dark); outline-offset: -1px; }
 
 .apply-form { display: flex; gap: 12px; }
 
-
+/* Formulare "Manuell aufrufen" auf der Testseite */
+.manual { display: flex; flex-direction: column; gap: 10px; padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--border); }
+.manual .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.manual label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; }
+.manual .btn { align-self: flex-start; }
 
 /*  Meldungen  */
 /* flash()-Meldungen aus Flask, Klasse kommt von der Kategorie (success / error) */
@@ -301,7 +305,14 @@ input:focus { outline: 2px solid var(--dark); outline-offset: -1px; }
 .flash-success { background: var(--success-bg); color: var(--success); }
 .flash-error { background: var(--error-bg); color: var(--error); }
 
-
+/*  Tabellen  */
+/* nur für die DB-Ansicht auf der Testseite */
+.table-card h3 { display: flex; align-items: center; gap: 10px; font-size: 16px; margin-bottom: 14px; font-family: ui-monospace, Consolas, monospace; }
+.table-wrap { overflow-x: auto; } /* bei vielen Spalten seitlich scrollen statt Layout kaputt */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { color: var(--muted); font-weight: 500; }
+tr:last-child td { border-bottom: 0; }
 
 /*  Responsive  */
 /* kleinere Bildschirme: rechte Spalte rutscht unter den Inhalt */
@@ -632,97 +643,4 @@ input:focus { outline: 2px solid var(--dark); outline-offset: -1px; }
     }
 }
 
-/* Betreuer-Dashboard */
 
-/* Filterleiste über den Anfragen */
-.filters { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
-.filter-select {
-    display: inline-flex; align-items: center; gap: 8px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 10px 16px;
-}
-/* Rahmen kommt schon vom label, deswegen hier weg */
-.filter-select input, .filter-select select {
-    border: 0; background: transparent;
-    font: inherit; font-size: 15px; color: var(--text);
-    padding: 0; width: auto;
-    appearance: none;
-}
-.filter-select input { width: 120px; }
-.filter-select input:focus, .filter-select select:focus { outline: none; }
-.filter-select:focus-within { outline: 2px solid var(--dark); outline-offset: -1px; }
-
-/* unten in der Karte: links Haustier, rechts Button */
-.item-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-
-/* Liste in der Karte "Meine Interessen" */
-.side-list { list-style: none; margin: 20px 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
-.side-list li { display: flex; flex-direction: column; gap: 4px; }
-.side-list small { font-size: 14px; }
-
-/* Link mit Pfeil dahinter */
-.link-arrow { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
-.link-arrow:hover { text-decoration: underline; }
-.card-dark .link-arrow { margin-top: 22px; color: #fff; }
-.card-dark .big { line-height: 1.2; }
-
-@media (max-width: 600px) {
-    .item-footer { flex-direction: column; align-items: flex-start; }
-}
-
-/*  Anfragedetails (applications_details.html)  */
-/* Abstände zwischen den Blöcken in den linken Karten kommen vom gap
-   aus ".col-main section", deswegen hier keine extra margins */
-
-.back-link { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; margin-bottom: 32px; }
-.back-link:hover { color: var(--text); }
-
-.request-heading { margin-bottom: 32px; }
-.request-heading h1 { font-size: 36px; }
-
-/* etwas schmalere rechte Spalte als im Dashboard */
-.request-grid { grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; }
-
-/* Steckbrief vom Tier: kleine graue Kästchen nebeneinander */
-.pet-facts { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }
-.pet-facts div { background: var(--surface-muted); border-radius: var(--radius-sm); padding: 10px 16px; min-width: 120px; }
-.pet-facts dt { font-size: 12px; color: var(--muted); }
-.pet-facts dd { margin: 2px 0 0; font-weight: 500; }
-
-.item-text h3 { font-size: 17px; }
-.request-description { margin-top: 8px; line-height: 1.7; white-space: pre-line; } /* Zeilenumbrüche aus der DB behalten */
-
-/* Überschrift + Untertitel der Formular-Karte */
-.interest-head { display: flex; flex-direction: column; gap: 6px; }
-.interest-head p { font-size: 14px; }
-/* Hinweis statt Formular (schon beworben, vergeben, ...) */
-.apply-state { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
-.message-hint { display: flex; justify-content: space-between; gap: 10px; }
-
-.owner-info { display: flex; align-items: center; gap: 14px; margin-top: 22px; }
-.owner-info strong { display: block; font-size: 17px; }
-.owner-info .small { display: block; }
-.published-date { margin: 20px 0; }
-.owner-card .published-date:last-child { margin-bottom: 0; } /* falls kein Profil-Button da ist */
-
-.info-card { background: var(--surface-muted); border-color: var(--surface-muted); }
-.info-icon { display: block; margin-bottom: 14px; }
-.info-card h3 { margin-bottom: 14px; font-size: 18px; }
-.info-card p { color: var(--muted); font-size: 14px; line-height: 1.7; margin-bottom: 16px; }
-.info-card p:last-child { margin-bottom: 0; }
-
-/* Tastaturfokus sichtbar machen */
-.back-link:focus-visible, .btn:focus-visible { outline: 2px solid var(--dark); outline-offset: 2px; }
-
-/* muss nach .request-grid stehen, sonst gewinnt die 360px-Regel oben */
-@media (max-width: 1280px) {
-    .request-grid { grid-template-columns: 1fr; }
-}
-
-@media (max-width: 600px) {
-    .request-heading { flex-direction: column; align-items: flex-start; }
-    .request-heading h1 { font-size: 28px; }
-    .message-hint { flex-direction: column; }
-}

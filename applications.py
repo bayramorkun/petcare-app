@@ -1,9 +1,14 @@
-
-from flask import Flask, render_template, request
-import applications as appl
-
 # applications.py – Ilja: Bewerbungen und Vermittlung
 import sqlite3
+
+from flask import Blueprint, g, request, render_template, flash, redirect, url_for
+
+from db import get_db_con
+from auth import login_required
+from sitter import sitter_required
+
+# Blueprint für Bewerbungen und Betreuer-Dashboard
+bp = Blueprint("applications", __name__)
 
 
 # eigene Exception, damit man in den Routen fachliche Fehler (z.B. falscher User)
@@ -27,7 +32,7 @@ def _get_request(db_con, request_id):
     return row
 
 
-def list_open_requests(db_con, sitter_id=None):
+def list_open_requests(db_con, sitter_id=None, city="", species=""):
     # offen = noch kein Betreuer gewählt, Start nicht in der Vergangenheit,
     # eigene Anfragen ausblenden. KEINE Kontaktdaten!
     # sitter_id ist optional -> wenn None, werden einfach alle offenen angezeigt
@@ -40,8 +45,10 @@ def list_open_requests(db_con, sitter_id=None):
         WHERE cr.selected_sitter_id IS NULL
           AND cr.start_date >= date('now')
           AND (? IS NULL OR p.owner_id <> ?)
+          AND (? = '' OR cr.city LIKE ?)
+          AND (? = '' OR p.species LIKE ?)
         ORDER BY cr.start_date
-    """, (sitter_id, sitter_id)).fetchall()
+    """, (sitter_id, sitter_id, city, f"%{city}%", species, f"%{species}%")).fetchall()
 
 
 def apply_for_request(db_con, request_id, sitter_id, message=None):
@@ -183,3 +190,88 @@ def list_applicants(db_con, request_id, owner_id):
         WHERE a.request_id = ?
         ORDER BY a.created_at
     """, (request_id,)).fetchall()
+
+
+# alle Infos für die Detailseite: Anfrage + Tier + Name vom Besitzer
+def get_request_details(db_con, request_id):
+    row = db_con.execute("""
+        SELECT cr.id, cr.start_date, cr.end_date, cr.city, cr.description,
+               cr.selected_sitter_id, cr.created_at,
+               p.name AS pet_name, p.species, p.breed, p.age_years, p.special_notes,
+               u.id AS owner_id, u.name AS owner_name
+        FROM care_requests cr
+        JOIN pets p ON p.id = cr.pet_id
+        JOIN users u ON u.id = p.owner_id
+        WHERE cr.id = ?
+    """, (request_id,)).fetchone()
+    if row is None:
+        raise ApplicationError("Anfrage existiert nicht.")
+    return row
+
+
+# hat sich der Betreuer schon auf diese Anfrage beworben? (sonst None)
+def get_my_application(db_con, request_id, sitter_id):
+    return db_con.execute("""
+        SELECT id, status, message
+        FROM applications
+        WHERE request_id = ? AND sitter_id = ?
+    """, (request_id, sitter_id)).fetchone()
+
+
+# Betreuer-Dashboard
+@bp.route("/dashboard")
+@sitter_required
+def dashboard():
+    db_con = get_db_con()
+
+    # Filter aus der URL (?city=...&species=...)
+    filter_city = request.args.get("city", "").strip()
+    filter_species = request.args.get("species", "")
+
+    open_requests = list_open_requests(db_con, g.user["id"], filter_city, filter_species)
+    my_applications = list_my_applications(db_con, g.user["id"])
+
+    return render_template(
+        "sitter/sitter_dashboard.html",
+        open_requests=open_requests,
+        my_applications=my_applications,
+        filter_city=filter_city,
+        filter_species=filter_species,
+        active_page=request.args.get("view", "dashboard")
+    )
+
+
+# Detailseite einer Anfrage, GET = anzeigen, POST = Interesse senden
+@bp.route("/requests/<int:request_id>", methods=["GET", "POST"])
+@login_required
+def request_details(request_id):
+    db_con = get_db_con()
+
+    try:
+        care_request = get_request_details(db_con, request_id)
+    except ApplicationError as error:
+        flash(str(error), "error")
+        return redirect(url_for("home"))
+
+    # Formular abgeschickt -> Bewerbung speichern
+    if request.method == "POST":
+        if g.user["active_role"] != "sitter":
+            flash("Nur in der Betreuerrolle möglich.", "error")
+        else:
+            try:
+                apply_for_request(db_con, request_id, g.user["id"], request.form.get("message"))
+                flash("Dein Interesse wurde gesendet.", "success")
+            except ApplicationError as error:
+                flash(str(error), "error")
+
+        # nach POST immer weiterleiten, damit F5 nicht doppelt sendet
+        return redirect(url_for("applications.request_details", request_id=request_id), code=303)
+
+    return render_template(
+        "sitter/applications_details.html",
+        care_request=care_request,
+        owner={"id": care_request["owner_id"], "name": care_request["owner_name"]},
+        my_application=get_my_application(db_con, request_id, g.user["id"]),
+        back_url=url_for("applications.dashboard"),
+        active_page="anfragen"
+    )

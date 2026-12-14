@@ -95,11 +95,14 @@
 
             {% elif user.active_role == 'sitter' %}
 
-                {# Wird bei der Integration mit Ilja verbunden #}
-                <span class="nav-item nav-disabled" aria-disabled="true">
+                
+                <a href="{{ url_for('applications.dashboard', view='anfragen') }}"
+                   class="nav-item {% if active == 'anfragen' %}active{% endif %}">
                     {{ icon('calendar') }}
                     Offene Anfragen
-                </span>
+                </a>
+
+                {# Wird bei der Integration mit Ilja verbunden #}
 
                 <span class="nav-item nav-disabled" aria-disabled="true">
                     {{ icon('users') }}
