@@ -1,15 +1,17 @@
+
 from functools import wraps
 import re
 import sqlite3
 
-from flask import Blueprint, g, request, jsonify, current_app
+from flask import Blueprint, g, request, jsonify, current_app, render_template, flash, redirect, url_for
 
 from db import get_db_con
 from auth import login_required
 
 
-#Blueprint für Betreuerprofil
+# Blueprint für Betreuerprofil
 bp = Blueprint("sitter", __name__, url_prefix="/sitter")
+
 
 # Zugriff nur für Benutzer mit aktiver Betreuerrolle
 def sitter_required(view):
@@ -101,7 +103,13 @@ def create_profile():
     profile_data, error = validate_profile_data()
 
     if error:
-        return jsonify({"error": error}), 400
+        flash(error, "error")
+
+        return render_template(
+            "sitter/profile_form.html",
+            profile=None,
+            editing=False
+        ), 400
 
     # Benutzer-ID aus dem angemeldeten Benutzer übernehmen
     user_id = g.user["id"]
@@ -139,9 +147,8 @@ def create_profile():
         if cursor.rowcount == 0:
             db_con.rollback()
 
-            return jsonify({
-                "error": "Es existiert bereits ein Betreuerprofil."
-            }), 409
+            flash("Es existiert bereits ein Betreuerprofil.", "error")
+            return redirect(url_for("sitter.get_profile"), code=303)
 
         # Optionale Telefonnummer im Benutzerkonto speichern
         if profile_data["phone"] is not None:
@@ -167,14 +174,17 @@ def create_profile():
             "Fehler beim Erstellen des Betreuerprofils."
         )
 
-        return jsonify({
-            "error": "Das Betreuerprofil konnte nicht gespeichert werden."
-        }), 500
+        flash("Das Betreuerprofil konnte nicht gespeichert werden.", "error")
 
-    return jsonify({
-        "message": "Betreuerprofil erfolgreich erstellt."
-    }), 201
+        return render_template(
+            "sitter/profile_form.html",
+            profile=None,
+            editing=False
+        ), 500
 
+    # Erfolgreiche Profilerstellung bestätigen
+    flash("Dein Betreuerprofil wurde erfolgreich erstellt.", "success")
+    return redirect(url_for("sitter.get_profile"), code=303)
 
 
 # Eigenes Betreuerprofil abrufen
@@ -220,17 +230,22 @@ def get_profile():
             "error": "Das Betreuerprofil konnte nicht abgerufen werden."
         }), 500
 
-    # Überprüfen, ob ein Profil vorhanden ist
-    if profile is None:
-        return jsonify({
-            "error": "Es wurde noch kein Betreuerprofil erstellt."
-        }), 404
+    # Vorhandene Profildaten für Jinja vorbereiten
+    profile = dict(profile) if profile is not None else None
 
-    # Profildaten zurückgeben
-    return jsonify({
-        "profile": dict(profile)
-    }), 200
+    # Formular zum Erstellen oder Bearbeiten anzeigen
+    if request.args.get("form") == "1":
+        return render_template(
+            "sitter/profile_form.html",
+            profile=profile,
+            editing=profile is not None
+        )
 
+    # Eigenes Betreuerprofil anzeigen
+    return render_template(
+        "sitter/profile.html",
+        profile=profile
+    )
 
 
 # Eigenes Betreuerprofil bearbeiten
@@ -242,7 +257,13 @@ def edit_profile():
     profile_data, error = validate_profile_data()
 
     if error:
-        return jsonify({"error": error}), 400
+        flash(error, "error")
+
+        return render_template(
+            "sitter/profile_form.html",
+            profile=None,
+            editing=True
+        ), 400
 
     # Benutzer-ID des angemeldeten Benutzers übernehmen
     user_id = g.user["id"]
@@ -280,9 +301,8 @@ def edit_profile():
         if cursor.rowcount == 0:
             db_con.rollback()
 
-            return jsonify({
-                "error": "Es wurde noch kein Betreuerprofil erstellt."
-            }), 404
+            flash("Es wurde noch kein Betreuerprofil erstellt.", "error")
+            return redirect(url_for("sitter.get_profile"), code=303)
 
         # Telefonnummer im Benutzerkonto aktualisieren
         db_con.execute(
@@ -307,12 +327,14 @@ def edit_profile():
             "Fehler beim Bearbeiten des Betreuerprofils."
         )
 
-        return jsonify({
-            "error": "Das Betreuerprofil konnte nicht aktualisiert werden."
-        }), 500
+        flash("Das Betreuerprofil konnte nicht aktualisiert werden.", "error")
 
-    return jsonify({
-        "message": "Betreuerprofil erfolgreich bearbeitet."
-    }), 200
+        return render_template(
+            "sitter/profile_form.html",
+            profile=None,
+            editing=True
+        ), 500
 
-
+    # Erfolgreiche Profilbearbeitung bestätigen
+    flash("Dein Betreuerprofil wurde erfolgreich bearbeitet.", "success")
+    return redirect(url_for("sitter.get_profile"), code=303)

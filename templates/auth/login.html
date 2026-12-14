@@ -1,0 +1,60 @@
+
+{% extends "base_auth.html" %}
+
+{% block title %}Anmeldung{% endblock %}
+
+{% block content %}
+
+    {# Überschrift und Beschreibung #}
+    <div class="auth-heading">
+        <h1>Willkommen zurück</h1>
+        <p>Melde dich an, um PetCare zu nutzen.</p>
+    </div>
+
+    {# Anmeldeformular #}
+    <form class="form-stack" method="post"
+          action="{{ url_for('auth.login') }}">
+
+        {# E-Mail-Adresse #}
+        <div class="form-field">
+            <label class="form-label" for="email">
+                E-Mail-Adresse
+            </label>
+
+            <input type="email"
+                   id="email"
+                   name="email"
+                   placeholder="name@beispiel.de"
+                   value="{{ request.form.get('email', '') }}"
+                   autocomplete="email"
+                   required>
+        </div>
+
+        {# Passwort #}
+        <div class="form-field">
+            <label class="form-label" for="password">
+                Passwort
+            </label>
+
+            <input type="password"
+                   id="password"
+                   name="password"
+                   placeholder="Dein Passwort"
+                   autocomplete="current-password"
+                   required>
+        </div>
+
+        {# Anmeldung abschicken #}
+        <button type="submit" class="btn btn-dark btn-block">
+            Anmelden
+        </button>
+
+    </form>
+
+    {# Verlinkung zur Registrierung #}
+    <div class="auth-footer">
+        Noch kein Konto?
+        <a href="{{ url_for('auth.register') }}">Jetzt registrieren</a>
+    </div>
+
+{% endblock %}
