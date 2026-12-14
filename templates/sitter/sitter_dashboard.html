@@ -63,7 +63,9 @@
             Meine Interessen
             {{ icon('bookmark', 22) }}
         </div>
-        <div class="stat-value">{{ anzahl_interessen }}</div>
+        <div class="stat-value">
+            <a href="{{ url_for('applications.my_applications') }}">{{ anzahl_interessen }}</a>
+        </div>
         <span class="muted small">Deine gesendeten Rückmeldungen</span>
     </div>
 
@@ -188,6 +190,12 @@
                     <li class="muted">Du hast dich noch auf keine Anfrage gemeldet.</li>
                 {% endfor %}
             </ul>
+
+            <a href="{{ url_for('applications.my_applications') }}" class="link-arrow">
+                Alle anzeigen
+                {{ icon('arrow-up-right', 16) }}
+            </a>
+
         </div>
 
         <div class="card card-dark">

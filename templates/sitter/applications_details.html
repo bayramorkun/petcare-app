@@ -222,7 +222,7 @@
     {# RECHTE SPALTE #}
     <aside class="col-side">
 
-        {# Besitzer – bewusst ohne E-Mail/Telefon, die gibt es erst nach der Bestätigung #}
+        {# Besitzer – E-Mail/Telefon nur, wenn die Bewerbung bestätigt wurde #}
         <section class="card owner-card">
 
             <h3>Dein Ansprechpartner</h3>
@@ -234,6 +234,18 @@
                     <span class="muted small">Haustierbesitzer</span>
                 </div>
             </div>
+
+            {% if contact %}
+                <div class="note">
+                    <span class="eyebrow">Kontaktdaten</span>
+                    <p>
+                        E-Mail: <a href="mailto:{{ contact.email }}">{{ contact.email }}</a>
+                        {% if contact.phone %}
+                            <br>Telefon: <a href="tel:{{ contact.phone }}">{{ contact.phone }}</a>
+                        {% endif %}
+                    </p>
+                </div>
+            {% endif %}
 
             <p class="muted small published-date">
                 Veröffentlicht am {{ datum(req.created_at) }}

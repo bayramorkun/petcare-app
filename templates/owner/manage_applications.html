@@ -1,0 +1,90 @@
+{# Bewerbungen verwalten – Sicht des Haustierbesitzers
+   Erwartet: care_request, applicants #}
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}Bewerbungen verwalten{% endblock %}
+{% block breadcrumb %}Interessenten{% endblock %}
+
+{# "2026-11-12" wird zu "12.11.2026" #}
+{% macro datum(d) %}
+    {{ d[8:10] }}.{{ d[5:7] }}.{{ d[:4] }}
+{% endmacro %}
+
+{% set status_text = {
+    'pending': 'Ausstehend',
+    'accepted': 'Bestätigt',
+    'rejected': 'Abgelehnt',
+    'withdrawn': 'Zurückgezogen'
+} %}
+
+{% block content %}
+
+{% set req = care_request %}
+{% set ist_vergeben = req.selected_sitter_id is not none %}
+
+<a href="{{ url_for('home') }}" class="back-link">
+    {{ icon('arrow-left', 16) }}
+    Zurück
+</a>
+
+<div class="page-head">
+    <div>
+        <h1>Bewerbungen für {{ req.pet_name }}</h1>
+        <p class="lead">
+            {{ datum(req.start_date) }} – {{ datum(req.end_date) }} · {{ req.city }}
+            · {% if ist_vergeben %}Vergeben{% else %}Offen{% endif %}
+        </p>
+    </div>
+</div>
+
+{% for bewerbung in applicants %}
+    <article class="card item">
+
+        <div class="item-top">
+            <div class="item-body">
+                <h3>{{ bewerbung.sitter_name }}</h3>
+                {% if bewerbung.sitter_city %}
+                    <span class="muted">{{ bewerbung.sitter_city }}</span>
+                {% endif %}
+            </div>
+            <span class="badge badge-{{ bewerbung.status }}">
+                {{ status_text[bewerbung.status] }}
+            </span>
+        </div>
+
+        {% if bewerbung.message %}
+            <p>{{ bewerbung.message }}</p>
+        {% endif %}
+
+        {# Kontaktdaten kommen aus der DB nur bei status = accepted #}
+        {% if bewerbung.status == 'accepted' %}
+            <p>
+                E-Mail: <a href="mailto:{{ bewerbung.sitter_email }}">{{ bewerbung.sitter_email }}</a>
+                {% if bewerbung.sitter_phone %}
+                    · Telefon: <a href="tel:{{ bewerbung.sitter_phone }}">{{ bewerbung.sitter_phone }}</a>
+                {% endif %}
+            </p>
+        {% endif %}
+
+        {# Buttons nur bei offenen Bewerbungen und wenn noch niemand gewählt wurde #}
+        {% if bewerbung.status == 'pending' and not ist_vergeben %}
+            <div class="item-actions">
+                <form method="post" action="{{ url_for('applications.reject', application_id=bewerbung.id) }}">
+                    <button type="submit" class="btn btn-light">Ablehnen</button>
+                </form>
+                <form method="post" action="{{ url_for('applications.accept', application_id=bewerbung.id) }}"
+                      onsubmit="return confirm('Betreuer verbindlich bestätigen? Alle anderen Bewerbungen werden abgelehnt.');">
+                    <button type="submit" class="btn btn-dark">Akzeptieren</button>
+                </form>
+            </div>
+        {% endif %}
+
+    </article>
+{% else %}
+    <div class="card empty">
+        Auf diese Anfrage hat sich noch niemand gemeldet.
+    </div>
+{% endfor %}
+
+{% endblock %}
