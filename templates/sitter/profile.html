@@ -1,0 +1,164 @@
+
+{% extends "base.html" %}
+
+{% from "_icons.html" import icon %}
+
+{% block title %}Mein Betreuerprofil{% endblock %}
+
+{% block breadcrumb %}Mein Profil{% endblock %}
+
+{% set active_page = "profil" %}
+
+{% block content %}
+
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">Mein Profil</span>
+            <h1>Mein Betreuerprofil</h1>
+            <p class="lead">
+                Verwalte deine persönlichen Angaben und Erfahrungen.
+            </p>
+        </div>
+
+        {% if profile %}
+            <a class="btn btn-dark"
+               href="{{ url_for('sitter.get_profile', form=1) }}">
+                Profil bearbeiten
+            </a>
+        {% endif %}
+    </div>
+
+    {% if not profile %}
+
+        {# Noch kein Betreuerprofil vorhanden #}
+        <div class="card empty">
+
+            {{ icon('user', 48) }}
+
+            <h3>Noch kein Betreuerprofil vorhanden</h3>
+
+            <p class="muted">
+                Erstelle dein Betreuerprofil, um dich auf
+                Betreuungsanfragen bewerben zu können.
+            </p>
+
+            <a class="btn btn-dark"
+               href="{{ url_for('sitter.get_profile', form=1) }}">
+                {{ icon('plus') }}
+                Profil erstellen
+            </a>
+
+        </div>
+
+    {% else %}
+
+        {# Vorhandenes Betreuerprofil anzeigen #}
+        <div class="grid">
+
+            <div class="col-main">
+
+                <section class="card">
+
+                    <div class="item-top">
+                        <span class="avatar avatar-lg">
+                            {{ initials }}
+                        </span>
+
+                        <div class="item-body">
+                            <h3>{{ profile.name }}</h3>
+
+                            <p class="with-icon muted">
+                                {{ icon('pin') }}
+                                {{ profile.city }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="item-text">
+                        <h3>Über mich</h3>
+                        <p>{{ profile.bio }}</p>
+                    </div>
+
+                    <div class="item-text">
+                        <h3>Erfahrungen</h3>
+                        <p>
+                            {{ profile.experience or
+                               "Keine Erfahrungen angegeben." }}
+                        </p>
+                    </div>
+
+                    <div class="item-text">
+                        <h3>Betreute Tierarten</h3>
+
+                        {% if profile.accepts_dogs %}
+                            <span class="badge">Hunde</span>
+                        {% endif %}
+
+                        {% if profile.accepts_cats %}
+                            <span class="badge">Katzen</span>
+                        {% endif %}
+                    </div>
+
+                </section>
+
+                <section class="card">
+
+                    <h3>Kontaktdaten</h3>
+
+                    <p class="with-icon">
+                        {{ icon('mail') }}
+                        {{ profile.email }}
+                    </p>
+
+                    <p>
+                        Telefonnummer:
+                        {{ profile.phone or "Nicht angegeben" }}
+                    </p>
+
+                    <p class="form-hint">
+                        Deine Kontaktdaten werden anderen Benutzern
+                        erst nach einer bestätigten Vermittlung
+                        zur Verfügung gestellt.
+                    </p>
+
+                </section>
+
+            </div>
+
+            <div class="col-side">
+
+                <section class="card">
+
+                    <span class="eyebrow">Profilstatus</span>
+
+                    {% if profile.city and profile.bio
+                          and (profile.accepts_dogs or profile.accepts_cats) %}
+
+                        <p class="with-icon">
+                            {{ icon('check-circle') }}
+                            Profil vollständig
+                        </p>
+
+                        <p class="muted">
+                            Dein Betreuerprofil ist vollständig ausgefüllt.
+                        </p>
+
+                    {% else %}
+
+                        <p>Profil unvollständig</p>
+
+                        <p class="muted">
+                            Ergänze die fehlenden Angaben.
+                        </p>
+
+                    {% endif %}
+
+                </section>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+{% endblock %}
