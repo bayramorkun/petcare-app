@@ -1,7 +1,8 @@
 from functools import wraps
 import sqlite3
 
-from flask import Blueprint, g, request, jsonify, current_app
+from flask import Blueprint, g, request, jsonify, current_app, render_template, flash, redirect, url_for
+
 
 from db import get_db_con
 from auth import login_required
@@ -89,7 +90,9 @@ def create_pet():
     pet_data, error = validate_pet_data()
 
     if error:
-        return jsonify({"error": error}), 400
+        flash(error, "error")
+
+        return render_template("pets/form.html"), 400
 
     # Besitzer ist immer der angemeldete Benutzer
     owner_id = g.user["id"]
@@ -127,18 +130,60 @@ def create_pet():
 
     except sqlite3.Error:
 
-        # Änderungen bei einem Datenbankfehler rückängig machen
+        # Änderungen bei einem Datenbankfehler rückgängig machen
         db_con.rollback()
 
         current_app.logger.exception(
             "Fehler beim Anlegen des Haustiers."
         )
 
-        return jsonify({
-            "error": "Das Haustier konnte nicht gespeichert werden."
-        }), 500
+        flash("Das Haustier konnte nicht gespeichert werden.", "error")
 
-    return jsonify({
-        "message": "Haustier erfolgreich angelegt.",
-        "pet_id": cursor.lastrowid
-    }), 201
+        return render_template("pets/form.html"), 500
+        
+    flash("Dein Haustier wurde erfolgreich angelegt.", "success")
+
+    return redirect(url_for("pets.list_pets"), code=303)
+
+
+# Eigene Haustiere anzeigen
+@bp.route("", methods=["GET"])
+@owner_required
+def list_pets():
+
+    # Formular zum Anlegen anzeigen
+    if request.args.get("form") == "1":
+        return render_template("pets/form.html")
+
+        # Besitzer ist der angemeldete Benutzer
+    owner_id = g.user["id"]
+
+    try:
+
+        db_con = get_db_con()
+
+        # Alle eigenen Haustiere abrufen
+        pets = db_con.execute(
+            """
+            SELECT id, name, species, breed, age_years, special_notes
+            FROM pets
+            WHERE owner_id = ?
+            ORDER BY name
+            """,
+            (owner_id,)
+        ).fetchall()
+
+    except sqlite3.Error:
+
+        current_app.logger.exception(
+            "Fehler beim Abrufen der Haustiere."
+        )
+
+        flash("Deine Haustiere konnten nicht geladen werden.", "error")
+        pets = []
+
+    return render_template("pets/list.html", pets=pets)
+                                                            
+              
+              
+        

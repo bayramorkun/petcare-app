@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Haustier anlegen{% endblock %}
+
+{% block breadcrumb %}Meine Haustiere{% endblock %}
+
+{% set active_page = "haustiere" %}
+
+{% block content %}
+
+    {# Eingaben bei einem Validierungsfehler beibehalten #}
+    {% set values = request.form if request.method == "POST" else {} %}
+
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">Meine Haustiere</span>
+            <h1>Haustier anlegen</h1>
+            <p class="lead">
+                Lege ein Profil für dein Haustier an.
+            </p>
+        </div>
+    </div>
+
+        <div class="card">
+
+        <form class="form-stack" method="post"
+              action="{{ url_for('pets.create_pet') }}">
+
+            {# Name #}
+            <div class="form-field">
+                <label class="form-label" for="name">
+                    Name *
+                </label>
+
+                <input type="text"
+                       id="name"
+                       name="name"
+                       maxlength="50"
+                       placeholder="z. B. Bello"
+                       value="{{ values.get('name', '') }}"
+                       required>
+            </div>
+
+            {# Tierart #}
+            <div class="form-field">
+                <label class="form-label" for="species">
+                    Tierart *
+                </label>
+
+                <select id="species" name="species" required>
+                    <option value="">Bitte auswählen</option>
+
+                    <option value="dog"
+                            {% if values.get('species') == 'dog' %}selected{% endif %}>
+                        Hund
+                    </option>
+
+                    <option value="cat"
+                            {% if values.get('species') == 'cat' %}selected{% endif %}>
+                        Katze
+                    </option>
+                </select>
+            </div>
+
+                        {# Rasse #}
+            <div class="form-field">
+                <label class="form-label" for="breed">
+                    Rasse (optional)
+                </label>
+
+                <input type="text"
+                       id="breed"
+                       name="breed"
+                       maxlength="50"
+                       placeholder="z. B. Labrador"
+                       value="{{ values.get('breed', '') }}">
+            </div>
+
+            {# Alter #}
+            <div class="form-field">
+                <label class="form-label" for="age_years">
+                    Alter in Jahren (optional)
+                </label>
+
+                <input type="number"
+                       id="age_years"
+                       name="age_years"
+                       min="0"
+                       max="40"
+                       placeholder="z. B. 3"
+                       value="{{ values.get('age_years', '') }}">
+            </div>
+
+            {# Besondere Hinweise #}
+            <div class="form-field">
+                <label class="form-label" for="special_notes">
+                    Besondere Hinweise (optional)
+                </label>
+
+                <textarea id="special_notes"
+                          name="special_notes"
+                          maxlength="500"
+                          placeholder="z. B. braucht morgens Medikamente">{{ values.get('special_notes', '') }}</textarea>
+
+                <span class=""form-hint">
+                    Maximal 500 Zeichen.
+                </span>
+            
+            </div>
+
+                       <p class="form-hint">
+                * Pflichtfelder
+            </p>
+
+            {# Formularaktionen #}
+            <div class="form-actions">
+
+                <a class="btn btn-light"
+                   href="{{ url_for('pets.list_pets') }}">
+                    Abbrechen
+                </a>
+
+                <button type="submit" class="btn btn-dark">
+                    Haustier anlegen
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+{% endblock %}
+        
