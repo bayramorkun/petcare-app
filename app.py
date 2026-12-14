@@ -7,6 +7,7 @@ from auth import auth
 
 import sitter
 import pets 
+import care_request
 
 app = Flask(__name__)
 
@@ -30,6 +31,7 @@ app.register_blueprint(auth)
 
 app.register_blueprint(sitter.bp)
 app.register_blueprint(pets.bp)
+app.register_blueprint(care_request.bp)
 
 
 # Startseite von PetCare
