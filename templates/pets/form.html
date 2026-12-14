@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Haustier anlegen{% endblock %}
+{% block title %}{% if editing %}Haustier bearbeiten{% else %}Haustier anlegen{% endif %}{% endblock %}
 
 {% block breadcrumb %}Meine Haustiere{% endblock %}
 
@@ -9,12 +9,12 @@
 {% block content %}
 
     {# Eingaben bei einem Validierungsfehler beibehalten #}
-    {% set values = request.form if request.method == "POST" else {} %}
+        {% set values = request.form if request.method == "POST" else (pet or {}) %}
 
     <div class="page-head">
         <div>
             <span class="eyebrow">Meine Haustiere</span>
-            <h1>Haustier anlegen</h1>
+               <h1>{% if editing %}Haustier bearbeiten{% else %}Haustier anlegen{% endif %}</h1>
             <p class="lead">
                 Lege ein Profil für dein Haustier an.
             </p>
@@ -24,7 +24,7 @@
         <div class="card">
 
         <form class="form-stack" method="post"
-              action="{{ url_for('pets.create_pet') }}">
+              action="{{ url_for('pets.edit_pet', pet_id=pet.id) if editing else url_for('pets.create_pet') }}">
 
             {# Name #}
             <div class="form-field">
@@ -73,7 +73,7 @@
                        name="breed"
                        maxlength="50"
                        placeholder="z. B. Labrador"
-                       value="{{ values.get('breed', '') }}">
+                       value="{{ values.get('breed') or '' }}">
             </div>
 
             {# Alter #}
@@ -88,7 +88,7 @@
                        min="0"
                        max="40"
                        placeholder="z. B. 3"
-                       value="{{ values.get('age_years', '') }}">
+                       value="{{ values.get('age_years') if values.get('age_years') is not none else '' }}">
             </div>
 
             {# Besondere Hinweise #}
@@ -100,7 +100,7 @@
                 <textarea id="special_notes"
                           name="special_notes"
                           maxlength="500"
-                          placeholder="z. B. braucht morgens Medikamente">{{ values.get('special_notes', '') }}</textarea>
+                          placeholder="z. B. braucht morgens Medikamente">{{ values.get('special_notes') or '' }}</textarea>
 
                 <span class=""form-hint">
                     Maximal 500 Zeichen.
@@ -121,7 +121,7 @@
                 </a>
 
                 <button type="submit" class="btn btn-dark">
-                    Haustier anlegen
+                     {% if editing %}Änderungen speichern{% else %}Haustier anlegen{% endif %}
                 </button>
 
             </div>
