@@ -309,3 +309,62 @@ def edit_pet(pet_id):
     flash("Dein Haustier wurde erfolgreich bearbeitet.", "success")
 
     return redirect(url_for("pets.list_pets"), code=303)
+
+
+# Haustier löschen
+@bp.route("/<int:pet_id>/delete", methods=["POST"])
+@owner_required
+def delete_pet(pet_id):
+
+    db_con = get_db_con()
+
+    try:
+
+        # Nur eigenes Haustier löschen
+        cursor = db_con.execute(
+            """
+            DELETE FROM pets
+            WHERE id = ? AND owner_id = ?
+            """,
+            (pet_id, g.user["id"])
+        )
+
+        # Überprüfen, ob ein eigenes Haustier gefunden wurde
+        if cursor.rowcount == 0:
+            db_con.rollback()
+
+            flash("Dieses Haustier wurde nicht gefunden.", "error")
+
+            return redirect(url_for("pets.list_pets"), code=303)
+
+        db_con.commit()
+
+    except sqlite3.IntegrityError:
+
+        # Haustier wird noch in Betreuungsanfragen verwendet
+        db_con.rollback()
+
+        flash(
+            "Das Haustier kann nicht gelöscht werden, "
+            "weil noch Betreuungsanfragen dazu existieren.",
+            "error"
+        )
+
+        return redirect(url_for("pets.list_pets"), code=303)
+
+    except sqlite3.Error:
+
+        # Änderungen bei einem Datenbankfehler rückgängig machen
+        db_con.rollback()
+
+        current_app.logger.exception(
+            "Fehler beim Löschen des Haustiers."
+        )
+
+        flash("Das Haustier konnte nicht gelöscht werden.", "error")
+
+        return redirect(url_for("pets.list_pets"), code=303)
+
+    flash("Dein Haustier wurde gelöscht.", "success")
+
+    return redirect(url_for("pets.list_pets"), code=303)

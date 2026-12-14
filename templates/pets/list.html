@@ -84,6 +84,16 @@
                         Bearbeiten
                     </a>
 
+                    <form method="post"
+                          action="{{ url_for('pets.delete_pet', pet_id=pet.id) }}"
+                          onsubmit="return confirm('Möchtest du dieses Haustier wirklich löschen?');">
+
+                        <button type="submit" class="btn btn-light">
+                            Löschen
+                        </button>
+
+                    </form>
+
                 </div>
 
             </section>
