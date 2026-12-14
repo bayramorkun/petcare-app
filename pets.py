@@ -79,3 +79,66 @@ def validate_pet_data():
   }
 
     return pet_data, None 
+
+# Neues Haustier anlegen
+@bp.route("", methods=["POST"])
+@owner_required
+def create_pet():
+
+    #Haustierdaten Prüfen
+    pet_data, error = validate_pet_data()
+
+    if error:
+        return jsonify({"error": error}), 400
+
+    # Besitzer ist immer der angemeldete Benutzer
+    owner_id = g.user["id"]
+
+    # Verbindung zur Datenbank
+    db_con = get_db_con()
+   
+    try:
+
+        # Haustier speichern
+        cursor = db_con.execute(
+            """
+            INSERT INTO pets (
+                owner_id,
+                name,
+                species,
+                breed,
+                age_years,
+                special_notes
+            )
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (
+                owner_id,
+                pet_data["name"],
+                pet_data["species"],
+                pet_data["breed"],
+                pet_data["age_years"],
+                pet_data["special_notes"]
+            )
+        )
+
+        # Änderungen dauerhaft speichern
+        db_con.commit()
+
+    except sqlite3.Error:
+
+        # Änderungen bei einem Datenbankfehler rückängig machen
+        db_con.rollback()
+
+        current_app.logger.exception(
+            "Fehler beim Anlegen des Haustiers."
+        )
+
+        return jsonify({
+            "error": "Das Haustier konnte nicht gespeichert werden."
+        }), 500
+
+    return jsonify({
+        "message": "Haustier erfolgreich angelegt.",
+        "pet_id": cursor.lastrowid
+    }), 201
