@@ -2,7 +2,7 @@
 
 {% from "_icons.html" import icon %}
 
-{% block title %}Betreuungsanfrage erstellen{% endblock %}
+{% block title %}{% if editing %}Betreuungsanfrage bearbeiten{% else %}Betreuungsanfrage erstellen{% endif %}{% endblock %}
 
 {% block breadcrumb %}Meine Anfragen{% endblock %}
 
@@ -11,12 +11,12 @@
 {% block content %}
 
     {# Eingaben bei einem Validierungsfehler beibehalten #}
-    {% set values = request.form if request.method == "POST" else {} %}
+        {% set values = request.form if request.method == "POST" else (care_request or {}) %}
 
     <div class="page-head">
         <div>
             <span class="eyebrow">Meine Anfragen</span>
-            <h1>Betreuungsanfrage erstellen</h1>
+            <h1>{% if editing %}Betreuungsanfrage bearbeiten{% else %}Betreuungsanfrage erstellen{% endif %}</h1>
             <p class="lead">
                 Finde eine Betreuung für dein Haustier.
             </p>
@@ -50,7 +50,7 @@
         <div class="card">
 
             <form class="form-stack" method="post"
-                  action="{{ url_for('care_requests.create_request') }}">
+                     action="{{ url_for('care_requests.edit_request', request_id=care_request.id) if editing else url_for('care_requests.create_request') }}">
 
                 {# Haustier #}
                 <div class="form-field">
@@ -63,7 +63,7 @@
 
                         {% for pet in pets %}
                             <option value="{{ pet.id }}"
-                                    {% if values.get('pet_id') == pet.id | string %}selected{% endif %}>
+                                {% if values.get('pet_id') | string == pet.id | string %}selected{% endif %}>
                                 {{ pet.name }}
                             </option>
                         {% endfor %}
@@ -120,7 +120,7 @@
                     <textarea id="description"
                               name="description"
                               maxlength="1000"
-                              placeholder="z. B. Fütterung zweimal täglich, Spaziergang morgens und abends">{{ values.get('description', '') }}</textarea>
+                              placeholder="z. B. Fütterung zweimal täglich, Spaziergang morgens und abends">{{ values.get('description') or '' }}</textarea>
 
                     <span class="form-hint">
                         Maximal 1.000 Zeichen.
@@ -135,12 +135,12 @@
                 <div class="form-actions">
 
                     <a class="btn btn-light"
-                       href="{{ url_for('care_requests.list_requests') }}">
+                       href="{{ url_for('care_requests.request_detail', request_id=care_request.id) if editing else url_for('care_requests.list_requests') }}">
                         Abbrechen
                     </a>
 
                     <button type="submit" class="btn btn-dark">
-                        Anfrage erstellen
+                        {% if editing %}Änderungen speichern{% else %}Anfrage erstellen{% endif %}
                     </button>
 
                 </div>
