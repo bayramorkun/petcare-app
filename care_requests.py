@@ -73,4 +73,159 @@ def validate_request_data(db_con, owner_id):
     }
 
     return request_data, None
-    
+
+
+# Eigene Betreuungsanfrage anhand der ID laden
+def get_own_request(db_con, request_id, owner_id):
+
+    return db_con.execute(
+        """
+        SELECT
+            care_requests.id,
+            care_requests.pet_id,
+            care_requests.start_date,
+            care_requests.end_date,
+            care_requests.city,
+            care_requests.description,
+            care_requests.selected_sitter_id,
+            care_requests.created_at,
+            pets.name AS pet_name,
+            pets.species
+        FROM care_requests
+        JOIN pets
+            ON care_requests.pet_id = pets.id
+        WHERE care_requests.id = ? AND pets.owner_id = ?
+        """,
+        (request_id, owner_id)
+    ).fetchone()
+
+
+# Eigene Haustiere für die Auswahl im Formular laden
+def get_own_pets(db_con, owner_id):
+
+    return db_con.execute(
+        """
+        SELECT id, name
+        FROM pets
+        WHERE owner_id = ?
+        ORDER BY name
+        """,
+        (owner_id,)
+    ).fetchall()
+
+
+# Neue Betreuungsanfrage erstellen
+@bp.route("", methods=["POST"])
+@owner_required
+def create_request():
+
+    # Besitzer ist immer der angemeldete Benutzer
+    owner_id = g.user["id"]
+
+    db_con = get_db_con()
+
+    try:
+
+        # Anfragedaten überprüfen
+        request_data, error = validate_request_data(db_con, owner_id)
+
+        if error:
+            flash(error, "error")
+
+            return render_template(
+                "care_requests/form.html",
+                pets=get_own_pets(db_con, owner_id)
+            ), 400
+
+                # Betreuungsanfrage speichern
+        db_con.execute(
+            """
+            INSERT INTO care_requests (
+                pet_id,
+                start_date,
+                end_date,
+                city,
+                description
+            )
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (
+                request_data["pet_id"],
+                request_data["start_date"],
+                request_data["end_date"],
+                request_data["city"],
+                request_data["description"]
+            )
+        )
+
+        db_con.commit()
+
+    except sqlite3.Error:
+
+        # Änderungen bei einem Datenbankfehler rückgängig machen
+        db_con.rollback()
+
+        current_app.logger.exception(
+            "Fehler beim Erstellen der Betreuungsanfrage."
+        )
+
+        flash("Die Betreuungsanfrage konnte nicht gespeichert werden.", "error")
+
+        return redirect(url_for("care_requests.list_requests"), code=303)
+
+    flash("Deine Betreuungsanfrage wurde erfolgreich erstellt.", "success")
+
+    return redirect(url_for("care_requests.list_requests"), code=303)
+
+
+# Eigene Betreuungsanfragen anzeigen
+@bp.route("", methods=["GET"])
+@owner_required
+def list_requests():
+
+    owner_id = g.user["id"]
+
+    try:
+
+        db_con = get_db_con()
+
+        # Formular zum Erstellen anzeigen
+        if request.args.get("form") == "1":
+            return render_template(
+                "care_requests/form.html",
+                pets=get_own_pets(db_con, owner_id)
+            )
+
+                # Alle eigenen Betreuungsanfragen abrufen
+        my_requests = db_con.execute(
+            """
+            SELECT
+                care_requests.id,
+                care_requests.start_date,
+                care_requests.end_date,
+                care_requests.city,
+                care_requests.selected_sitter_id,
+                pets.name AS pet_name,
+                pets.species
+            FROM care_requests
+            JOIN pets
+                ON care_requests.pet_id = pets.id
+            WHERE pets.owner_id = ?
+            ORDER BY care_requests.start_date
+            """,
+            (owner_id,)
+        ).fetchall()
+
+    except sqlite3.Error:
+
+        current_app.logger.exception(
+            "Fehler beim Abrufen der Betreuungsanfragen."
+        )
+
+        flash("Deine Betreuungsanfragen konnten nicht geladen werden.", "error")
+        my_requests = []
+
+    return render_template(
+        "care_requests/list.html",
+        requests=my_requests
+    )
