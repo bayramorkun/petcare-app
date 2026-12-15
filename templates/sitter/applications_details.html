@@ -1,0 +1,290 @@
+{# Detailseite einer Betreuungsanfrage aus Sicht des Betreuers
+   (hier kann man Interesse bekunden = sich bewerben)#}
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}Betreuungsanfrage{% endblock %}
+{% block breadcrumb %}Betreuungsanfrage{% endblock %}
+
+{# "2026-11-12" wird zu "12.11.2026" #}
+{% macro datum(d) %}
+    {{ d[8:10] }}.{{ d[5:7] }}.{{ d[:4] }}
+{% endmacro %}
+
+{# species wird in der DB englisch gespeichert #}
+{% set tierart = {'dog': 'Hund', 'cat': 'Katze'} %}
+
+{# Status aus der Bewerbung#}
+{% set status_text = {
+    'pending': 'Rückmeldung ausstehend',
+    'accepted': 'Bestätigt',
+    'rejected': 'Abgelehnt',
+    'withdrawn': 'Zurückgezogen'
+} %}
+
+{% block content %}
+
+{% set req = care_request %}
+{% set my_app = my_application | default(none) %}
+{% set ist_vergeben = req.selected_sitter_id is not none %}
+{% set ist_eigene = g.user.id == owner.id %}
+
+{# Initialen des Besitzers, gleiche Logik wie in base.html #}
+{% set owner_parts = owner.name.split() %}
+{% set owner_initials = (owner_parts[0][0] | upper) if owner_parts else '?' %}
+{% if owner_parts | length > 1 %}
+    {% set owner_initials = owner_initials ~ (owner_parts[-1][0] | upper) %}
+{% endif %}
+
+{# Zurück #}
+<a href="{{ back_url | default(url_for('home')) }}" class="back-link">
+    {{ icon('arrow-left', 16) }}
+    Zurück zur Übersicht
+</a>
+
+{# Überschrift der Anfrage #}
+<div class="page-head request-heading">
+
+    <div>
+        <span class="eyebrow">Betreuungsanfrage</span>
+        <h1>{{ req.pet_name }} sucht eine Betreuung</h1>
+        <p class="lead">
+            {{ tierart[req.species] | default('Haustier') }} in {{ req.city }} ·
+            {{ datum(req.start_date) }} – {{ datum(req.end_date) }}
+        </p>
+    </div>
+
+    {% if ist_vergeben %}
+        <span class="badge badge-dark">Vergeben</span>
+    {% else %}
+        <span class="badge">Offen</span>
+    {% endif %}
+
+</div>
+
+
+<div class="grid request-grid">
+
+    {# LINKE SPALTE #}
+    <div class="col-main">
+
+        {# Infos zur Anfrage und zum Tier #}
+        <section class="card item">
+
+            <div class="item-top">
+
+                <span class="pet-icon">
+                    {{ icon(req.species, 28) }}
+                </span>
+
+                <div class="item-body">
+                    <h3>{{ req.pet_name }}</h3>
+                    <div class="meta">
+                        <span>
+                            {{ icon('calendar', 16) }}
+                            {{ datum(req.start_date) }} – {{ datum(req.end_date) }}
+                        </span>
+                        <span>
+                            {{ icon('pin', 16) }}
+                            {{ req.city }}
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+
+            {# Steckbrief vom Tier, leere Felder werden ausgelassen #}
+            <dl class="pet-facts">
+                <div>
+                    <dt>Tierart</dt>
+                    <dd>{{ tierart[req.species] | default('–') }}</dd>
+                </div>
+                {% if req.breed %}
+                    <div>
+                        <dt>Rasse</dt>
+                        <dd>{{ req.breed }}</dd>
+                    </div>
+                {% endif %}
+                {% if req.age_years is number %}
+                    <div>
+                        <dt>Alter</dt>
+                        <dd>{{ req.age_years }} {{ 'Jahr' if req.age_years == 1 else 'Jahre' }}</dd>
+                    </div>
+                {% endif %}
+            </dl>
+
+            <div class="item-text">
+                <h3>Beschreibung</h3>
+                {% if req.description %}
+                    <p class="request-description">{{ req.description }}</p>
+                {% else %}
+                    <p class="request-description muted">Der Besitzer hat keine Beschreibung angegeben.</p>
+                {% endif %}
+            </div>
+
+            {% if req.special_notes %}
+                <div class="note">
+                    <span class="eyebrow">Besondere Hinweise</span>
+                    <p>{{ req.special_notes }}</p>
+                </div>
+            {% endif %}
+
+        </section>
+
+
+        {# Interesse bekunden, je nach Lage Formular oder Hinweis #}
+        <section class="card interest-card">
+
+            <div class="interest-head">
+                <h3>Interesse bekunden</h3>
+
+                {% if not my_app and not ist_eigene and not ist_vergeben and g.user.active_role == 'sitter' %}
+                    <p class="muted">Sende {{ owner.name }} eine kurze Nachricht (optional).</p>
+                {% endif %}
+            </div>
+
+            {% if my_app %}
+
+                {# schon beworben dann Status statt Formular #}
+                <div class="apply-state">
+                    <span class="badge badge-{{ my_app.status }}">
+                        {{ status_text[my_app.status] | default(my_app.status) }}
+                    </span>
+                    <p class="muted">Du hast bereits Interesse an dieser Anfrage bekundet.</p>
+                </div>
+
+                {% if my_app.message %}
+                    <div class="note">
+                        <span class="eyebrow">Deine Nachricht</span>
+                        <p>{{ my_app.message }}</p>
+                    </div>
+                {% endif %}
+
+            {% elif ist_eigene %}
+
+                <p class="apply-state muted">
+                    Das ist deine eigene Anfrage – darauf kannst du dich nicht bewerben.
+                </p>
+
+            {% elif ist_vergeben %}
+
+                <p class="apply-state muted">
+                    Diese Anfrage ist bereits vergeben.
+                </p>
+
+            {% elif g.user.active_role != 'sitter' %}
+
+                <p class="apply-state muted">
+                    Um Interesse zu bekunden, wechsle links in den Bereich
+                    <strong>Haustierbetreuer</strong>.
+                </p>
+
+            {% else %}
+
+                <form method="post" class="form-stack"
+                      {% if apply_url is defined %}action="{{ apply_url }}"{% endif %}>
+
+                    <div class="form-field">
+
+                        <label class="form-label" for="message">
+                            Deine Nachricht an {{ owner.name }}
+                        </label>
+
+                        <textarea
+                            id="message"
+                            name="message"
+                            maxlength="500"
+                            aria-describedby="message-hint"
+                            placeholder="Erzähl kurz, warum du gut zu {{ req.pet_name }} passt …"
+                        ></textarea>
+
+                        <div class="form-hint message-hint" id="message-hint">
+                            <span>Dein Profil wird mit der Anfrage geteilt.</span>
+                            <span>Maximal 500 Zeichen.</span>
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="btn btn-dark btn-block">
+                        {{ icon('send', 16) }}
+                        Interesse senden
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+
+    {# RECHTE SPALTE #}
+    <aside class="col-side">
+
+        {# Besitzer – E-Mail/Telefon nur, wenn die Bewerbung bestätigt wurde #}
+        <section class="card owner-card">
+
+            <h3>Dein Ansprechpartner</h3>
+
+            <div class="owner-info">
+                <span class="avatar avatar-lg">{{ owner_initials }}</span>
+                <div>
+                    <strong>{{ owner.name }}</strong>
+                    <span class="muted small">Haustierbesitzer</span>
+                </div>
+            </div>
+
+            {% if contact %}
+                <div class="note">
+                    <span class="eyebrow">Kontaktdaten</span>
+                    <p>
+                        E-Mail: <a href="mailto:{{ contact.email }}">{{ contact.email }}</a>
+                        {% if contact.phone %}
+                            <br>Telefon: <a href="tel:{{ contact.phone }}">{{ contact.phone }}</a>
+                        {% endif %}
+                    </p>
+                </div>
+            {% endif %}
+
+            <p class="muted small published-date">
+                Veröffentlicht am {{ datum(req.created_at) }}
+            </p>
+
+            {% if profile_url is defined %}
+                <a href="{{ profile_url }}" class="btn btn-light btn-block">
+                    {{ icon('user', 16) }}
+                    Profil ansehen
+                </a>
+            {% endif %}
+
+        </section>
+
+
+        {# Wie geht es weiter #}
+        <section class="card info-card">
+
+            <span class="info-icon">
+                {{ icon('shield-check', 24) }}
+            </span>
+
+            <h3>In Ruhe kennenlernen.</h3>
+
+            <p>
+                Dein Interesse ist noch keine Zusage.
+                {{ owner.name }} kann dein Profil ansehen und
+                die Betreuung anschließend bestätigen.
+            </p>
+
+            <p>
+                Erst nach der Bestätigung bekommst du
+                die Kontaktdaten von {{ owner.name }}.
+            </p>
+
+        </section>
+
+    </aside>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,64 @@
+{# Übersicht aller eigenen Bewerbungen des Betreuers
+   Erwartet: applications #}
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}Meine Interessen{% endblock %}
+{% block breadcrumb %}Meine Interessen{% endblock %}
+
+{# "2026-11-12" wird zu "12.11.2026" #}
+{% macro datum(d) %}
+    {{ d[8:10] }}.{{ d[5:7] }}.{{ d[:4] }}
+{% endmacro %}
+
+{% set status_text = {
+    'pending': 'Rückmeldung ausstehend',
+    'accepted': 'Bestätigt',
+    'rejected': 'Abgelehnt',
+    'withdrawn': 'Zurückgezogen'
+} %}
+
+{% set tierart = {'dog': 'Hund', 'cat': 'Katze'} %}
+
+{% block content %}
+
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Übersicht</span>
+        <h1>Meine Interessen</h1>
+        <p class="lead">Alle Anfragen, auf die du dich gemeldet hast.</p>
+    </div>
+
+    <a href="{{ url_for('applications.dashboard') }}" class="btn btn-light">
+        Zurück zum Dashboard
+    </a>
+</div>
+
+<div class="card">
+    <ul class="side-list">
+        {% for bewerbung in applications %}
+            <li>
+                <a href="{{ url_for('applications.request_details', request_id=bewerbung.request_id) }}">
+                    {{ bewerbung.pet_name }} ({{ tierart[bewerbung.species] }})
+                    · {{ bewerbung.city }}
+                    · {{ datum(bewerbung.start_date) }} – {{ datum(bewerbung.end_date) }}
+                </a>
+                <small class="muted">{{ status_text[bewerbung.status] }}</small>
+                {# Kontaktdaten vom Besitzer nur bei bestätigter Bewerbung #}
+                {% set kontakt = contacts.get(bewerbung.id) %}
+                {% if kontakt %}
+                    <small>
+                        E-Mail: <a href="mailto:{{ kontakt.email }}">{{ kontakt.email }}</a>
+                        {% if kontakt.phone %}
+                            · Telefon: <a href="tel:{{ kontakt.phone }}">{{ kontakt.phone }}</a>
+                        {% endif %}
+                    </small>
+                {% endif %}
+            </li>
+        {% else %}
+            <li class="muted">Du hast dich noch auf keine Anfrage gemeldet.</li>
+        {% endfor %}
+    </ul>
+</div>
+
+{% endblock %}

@@ -98,16 +98,6 @@
 
             {% elif user.active_role == 'sitter' %}
 
-                {# Wird bei der Integration mit Ilja verbunden #}
-                <span class="nav-item nav-disabled" aria-disabled="true">
-                    {{ icon('calendar') }}
-                    Offene Anfragen
-                </span>
-
-                <span class="nav-item nav-disabled" aria-disabled="true">
-                    {{ icon('users') }}
-                    Meine Bewerbungen
-                </span>
 
                 <a href="{{ url_for('sitter.get_profile') }}"
                    class="nav-item {% if active == 'profil' %}active{% endif %}">

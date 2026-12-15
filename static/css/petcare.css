@@ -642,3 +642,48 @@ tr:last-child td { border-bottom: 0; }
         width: 100%;
     }
 }
+
+
+
+
+/*  Bewerbungen verwalten (Besitzer)  */
+/* Entwurf: docs/assets/images/06-Bewerbungen-verwalten.png */
+
+.back-link {
+    display: inline-flex; align-items: center; gap: 10px;
+    color: var(--muted); margin-bottom: 36px;
+}
+.back-link:hover { color: var(--text); }
+
+/* Fußzeile einer Karte: Zeitstempel links, Buttons rechts */
+.item-footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.item-actions form { margin: 0; }
+
+/* Tabs "Alle Interessenten 2 | Bestätigt 0" */
+.tabs { display: flex; gap: 36px; border-bottom: 1px solid var(--border); }
+.tab {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 0 2px 14px; margin-bottom: -1px;
+    color: var(--muted); border-bottom: 2px solid transparent;
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--text); font-weight: 600; border-bottom-color: var(--dark); }
+.tab-count { font-size: 13px; font-weight: 400; color: var(--muted); }
+
+/* Profil aufklappen (details/summary statt JavaScript) */
+.profile-details summary { list-style: none; width: fit-content; }
+.profile-details summary::-webkit-details-marker { display: none; }
+.profile-details[open] summary { margin-bottom: 14px; }
+
+/* Steckbrief als Liste Begriff -> Wert */
+.pet-facts { display: flex; flex-direction: column; gap: 12px; margin: 0; }
+.pet-facts dt { color: var(--muted); font-size: 13px; margin-bottom: 2px; }
+.pet-facts dd { margin: 0; white-space: pre-line; }
+
+.contact-box a { text-decoration: underline; }
+
+/* rechte Spalte: Zusammenfassung der Anfrage */
+.request-summary { display: flex; flex-direction: column; gap: 22px; }
+.summary-meta { display: flex; flex-direction: column; gap: 14px; color: var(--muted); }
+.summary-meta span { display: inline-flex; align-items: center; gap: 10px; }
+.next-step-hint { margin-top: 18px; }

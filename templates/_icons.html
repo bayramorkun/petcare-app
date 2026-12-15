@@ -21,20 +21,30 @@
 {%- elif name == 'bell' -%}<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
 {%- elif name == 'chevron-right' -%}<path d="m9 18 6-6-6-6"/>
 {%- elif name == 'chevrons' -%}<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>
+{%- elif name == 'chevron-down' -%}<path d="m6 9 6 6 6-6"/>
+{# Betreuer-Dashboard #}
+{%- elif name == 'search' -%}<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+{%- elif name == 'bookmark' -%}<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>
+{%- elif name == 'user-check' -%}<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/>
+{%- elif name == 'arrow-right' -%}<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+{# Anfragedetails #}
+{%- elif name == 'arrow-left' -%}<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>
+{%- elif name == 'shield-check' -%}<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>
+{# Tierarten, Name passt zu species in der DB (dog/cat) #}
+{%- elif name == 'dog' -%}<path d="M10 5.172C10 3.782 8.423 2.679 6.5 3c-2.823.47-4.113 6.006-4 7 .08.703 1.725 1.722 3.656 1 1.261-.472 1.96-1.45 2.344-2.5"/><path d="M14.267 5.172c0-1.39 1.577-2.493 3.5-2.172 2.823.47 4.113 6.006 4 7-.08.703-1.725 1.722-3.656 1-1.261-.472-1.855-1.45-2.239-2.5"/><path d="M8 14v.5"/><path d="M16 14v.5"/><path d="M11.25 16.25h1.5L12 17l-.75-.75Z"/><path d="M4.42 11.247A13.152 13.152 0 0 0 4 14.556C4 18.728 7.582 21 12 21s8-2.272 8-6.444a11.702 11.702 0 0 0-.493-3.309"/>
+{%- elif name == 'cat' -%}<path d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z"/><path d="M8 14v.5"/><path d="M16 14v.5"/><path d="M11.25 16.25h1.5L12 17l-.75-.75Z"/>
 {# Buttons / Aktionen #}
 {%- elif name == 'plus' -%}<path d="M5 12h14"/><path d="M12 5v14"/>
 {%- elif name == 'check' -%}<path d="M20 6 9 17l-5-5"/>
 {%- elif name == 'check-circle' -%}<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>
 {%- elif name == 'arrow-up-right' -%}<path d="M7 7h10v10"/><path d="M7 17 17 7"/>
-{# eher für die Testseite #}
-{%- elif name == 'flask' -%}<path d="M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/>
-{%- elif name == 'reset' -%}<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
-{%- elif name == 'lock' -%}<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-{%- elif name == 'clock' -%}<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
-{%- elif name == 'database' -%}<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>
 {%- elif name == 'send' -%}<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>
 {%- elif name == 'mail' -%}<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-{%- elif name == 'alert' -%}<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>
+{# Bewerbungen verwalten #}
+{%- elif name == 'x' -%}<path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+{%- elif name == 'lock' -%}<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+{%- elif name == 'briefcase' -%}<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>
+{%- elif name == 'phone' -%}<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>
 {#- unbekannter Name -> leeres svg, gibt keinen Fehler -#}
 {%- endif -%}
 </svg>
