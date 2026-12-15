@@ -159,7 +159,7 @@ Zusätzlich zu den gemeinsam bearbeiteten Aufgaben habe ich folgende individuell
 ## Design Decisions that I led
 
 - [02: Speicherung und Verwaltung der Benutzerrollen](../design-decisions/dd-02.md)
-- [03: Zentraler Zugriffsschutz mithilfe von Decorators](../design-decisions/dd-03.md)
+- [05: Zentraler Zugriffsschutz mithilfe von Decorators](../design-decisions/dd-05.md)
 
 ---
 
@@ -176,7 +176,7 @@ Zusätzlich zu den gemeinsam bearbeiteten Aufgaben habe ich folgende individuell
 | 07 | ChatGPT | Codevorschläge zur Fehlerbehandlung bei Datenbankoperationen. | `sitter.py` – `create_profile()`, `edit_profile()`, `except sqlite3.Error`, `db_con.rollback()` | Prompt: 1. Wie kann ich Datenbankfehler bei der Erstellung und Bearbeitung eines Betreuerprofils abfangen? 2. Wie kann ich verhindern, dass bei einem Fehler unvollständige Änderungen gespeichert werden? |
 | 08 | ChatGPT | Vorschlag und Erklärung zur Verwendung regulärer Ausdrücke für die Telefonnummernprüfung. | `sitter.py` – `validate_profile_data()`, `re.fullmatch()` | Prompt: Wie kann ich überprüfen, ob die eingegebene Telefonnummer nur erlaubte Zeichen enthält und keine Buchstaben eingegeben werden? Welche Möglichkeiten bietet Python dafür? |
 | 09 | ChatGPT | Codevorschläge und Erklärungen zur sicheren Konfiguration der Flask-Sessions. | `app.py` – `SECRET_KEY`, `os.environ.get("PETCARE_SECRET_KEY")`, `SESSION_COOKIE_HTTPONLY`, `SESSION_COOKIE_SAMESITE` | Prompt: 1. Wie kann ich den Secret Key verwenden, ohne diesen direkt im Code zu hinterlegen? 2. Welche Sicherheitseinstellungen sollte ich bei der Verwendung von Flask-Sessions berücksichtigen? |
-| 10 | ChatGPT | Vergleich der Zugriffsprüfungen mit und ohne Decorators. | `dd-03.md` | KI-Codebeispiel selbst ausgeführt und Ergebnisse verglichen. |
+| 10 | ChatGPT | Vergleich der Zugriffsprüfungen mit und ohne Decorators. | `dd-05.md` | KI-Codebeispiel selbst ausgeführt und Ergebnisse verglichen. |
 | 11 | ChatGPT | Unterstützung bei der Formulierung und sprachlichen Überarbeitung der persönlichen Dokumentation. | `Orkun-Bayram.md` | Gib mir Vorschläge für die Verbesserung der sprachlichen Gestaltung für die Contributor-Datei. |
 | 12 | ChatGPT | Unterstützung bei der Analyse von Fehlermeldungen. | `auth.py`, `sitter.py`, SQLite | Prompt: Ich bekomme diese Fehlermeldung. Kannst du mir erklären, warum der Fehler entsteht und wie ich ihn beheben kann? |
 | | | | | |
