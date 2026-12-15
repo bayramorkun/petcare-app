@@ -1,7 +1,7 @@
 # applications.py – Ilja: Bewerbungen und Vermittlung
 import sqlite3
 
-from flask import Blueprint, g, request, render_template, flash, redirect, url_for
+from flask import Blueprint, g, request, render_template, flash, redirect, url_for, jsonify
 
 from db import get_db_con
 from auth import login_required
@@ -371,6 +371,9 @@ def accept(application_id):
 
     if not _is_owner():
         flash("Nur in der Besitzerrolle möglich.", "error")
+        
+    elif request.form.get("confirm") != "yes":
+        flash("Bitte die Bestätigung anhaken.", "error")
     else:
         try:
             accept_application(db_con, application_id, g.user["id"])
@@ -423,3 +426,29 @@ def my_applications():
         contacts=contacts,
         active_page="dashboard"
     )
+
+# REST-API: Offene Betreuungsanfragen als JSON-Datei (Teamleistung, Pflichtanforderung Nr. 7)
+@bp.route("/api/requests", methods=["GET"])
+@sitter_required
+def export_requests():
+    db_con = get_db_con()
+
+    # Bestehende Abfrage wiederverwenden: nur offene, zukünftige,
+    # nicht-eigene Anfragen, ohne Kontaktdaten
+    open_requests = list_open_requests(db_con, g.user["id"])
+
+    data = [
+        {
+            "id": row["id"],
+            "species": row["species"],
+            "city": row["city"],
+            "start_date": row["start_date"],
+            "end_date": row["end_date"],
+        }
+        for row in open_requests
+    ]
+
+    # Als Datei care_requests.json zum Download anbieten
+    response = jsonify(data)
+    response.headers["Content-Disposition"] = 'attachment; filename="care_requests.json"'
+    return response, 200

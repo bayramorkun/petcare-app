@@ -73,8 +73,12 @@
                 <form method="post" action="{{ url_for('applications.reject', application_id=bewerbung.id) }}">
                     <button type="submit" class="btn btn-light">Ablehnen</button>
                 </form>
-                <form method="post" action="{{ url_for('applications.accept', application_id=bewerbung.id) }}"
-                      onsubmit="return confirm('Betreuer verbindlich bestätigen? Alle anderen Bewerbungen werden abgelehnt.');">
+                                {# Bestätigung ohne JavaScript: Checkbox muss angehakt sein (HTML "required") #}
+                <form method="post" action="{{ url_for('applications.accept', application_id=bewerbung.id) }}">
+                    <label>
+                        <input type="checkbox" name="confirm" value="yes" required>
+                        Verbindlich bestätigen – alle anderen Bewerbungen werden abgelehnt
+                    </label>
                     <button type="submit" class="btn btn-dark">Akzeptieren</button>
                 </form>
             </div>
