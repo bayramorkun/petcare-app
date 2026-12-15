@@ -66,6 +66,29 @@
 
     </section>
 
+        {# Aktionen nur, solange noch kein Betreuer gewählt ist #}
+    {% if care_request.selected_sitter_id is none %}
+
+        <div class="form-actions">
+
+            <a class="btn btn-dark"
+               href="{{ url_for('care_requests.edit_request_form', request_id=care_request.id) }}">
+                Bearbeiten
+            </a>
+
+            <form method="post"
+                  action="{{ url_for('care_requests.delete_request', request_id=care_request.id) }}">
+
+                <button type="submit" class="btn btn-light">
+                    Löschen
+                </button>
+
+            </form>
+
+        </div>
+
+    {% endif %}
+
 {% endblock %}
 
     {# Aktionen nur, solange noch kein Betreuer gewählt ist #}
