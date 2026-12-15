@@ -79,9 +79,11 @@ CREATE TABLE IF NOT EXISTS pets (
 );
 
 -- 4. Betreuungsanfragen
+-- DD-04 Option B (verworfen): Eine Anfrage kann mehrere Haustiere enthalten.
+-- Statt pet_id in care_requests gibt es eine Verknuepfungstabelle.
 CREATE TABLE IF NOT EXISTS care_requests (
     id INTEGER PRIMARY KEY,
-    pet_id INTEGER NOT NULL,
+    owner_id INTEGER NOT NULL,
     start_date TEXT NOT NULL,
     end_date TEXT NOT NULL,
     city TEXT NOT NULL,
@@ -92,8 +94,8 @@ CREATE TABLE IF NOT EXISTS care_requests (
 
     CHECK (start_date <= end_date),
 
-    FOREIGN KEY (pet_id)
-        REFERENCES pets(id)
+    FOREIGN KEY (owner_id)
+        REFERENCES users(id)
         ON DELETE RESTRICT,
 
     FOREIGN KEY (selected_sitter_id)
@@ -101,12 +103,31 @@ CREATE TABLE IF NOT EXISTS care_requests (
         ON DELETE RESTRICT
 );
 
+-- Verknuepfung: welche Haustiere gehoeren zu welcher Anfrage
+CREATE TABLE IF NOT EXISTS care_request_pets (
+    request_id INTEGER NOT NULL,
+    pet_id INTEGER NOT NULL,
+
+    PRIMARY KEY (request_id, pet_id),
+
+    FOREIGN KEY (request_id)
+        REFERENCES care_requests(id)
+        ON DELETE CASCADE,
+
+    FOREIGN KEY (pet_id)
+        REFERENCES pets(id)
+        ON DELETE RESTRICT
+);
+
 -- Indizes fuer haeufige Datenbankabfragen
 CREATE INDEX IF NOT EXISTS idx_pets_owner
     ON pets(owner_id);
 
-CREATE INDEX IF NOT EXISTS idx_requests_pet
-    ON care_requests(pet_id);
+CREATE INDEX IF NOT EXISTS idx_requests_owner
+    ON care_requests(owner_id);
+
+CREATE INDEX IF NOT EXISTS idx_request_pets_pet
+    ON care_request_pets(pet_id);
 
 -- 5. Bewerbungen auf Betreuungsanfragen
 CREATE TABLE IF NOT EXISTS applications (
