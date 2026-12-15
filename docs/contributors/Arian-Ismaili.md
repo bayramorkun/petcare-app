@@ -54,9 +54,7 @@ Mir ist weiterhin bewusst, dass ich, sofern ich zur Erstellung dieser Arbeit KI-
 
 ## Portfolio Ownership
 
-| Portfolio Task | Proof |
-| :-- | :-- |
-## Portfolio Ownership
+
 
 Meine Portfolios laut Aufgabenverteilung: **App Scope, Product Rules, Documentation Quality**.
 
