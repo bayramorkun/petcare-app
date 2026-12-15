@@ -58,12 +58,24 @@ def apply_for_request(db_con, request_id, sitter_id, message=None):
     if req["selected_sitter_id"] is not None:
         raise ApplicationError("Anfrage ist bereits vergeben.")
 
+
+    # Prüfen, ob die Anfrage noch aktuell ist
+    if req["start_date"] < date.today().isoformat():
+        raise ApplicationError("Diese Anfrage ist nicht mehr aktuell.")
+
     # nur wer als Betreuer registriert ist darf sich bewerben
     user = db_con.execute(
         "SELECT is_sitter FROM users WHERE id = ?", (sitter_id,)
     ).fetchone()
     if user is None or user["is_sitter"] != 1:
         raise ApplicationError("Nur Betreuer können sich bewerben.")
+    
+    # Prüfen, ob ein Betreuerprofil vorhanden ist
+    profile = db_con.execute(
+        "SELECT user_id FROM sitter_profiles WHERE user_id = ?", (sitter_id,)
+    ).fetchone()
+    if profile is None:
+        raise ApplicationError("Bitte erst ein Betreuerprofil erstellen.")
 
     # leere Nachricht oder nur Leerzeichen -> None speichern statt ""
     message = (message or "").strip() or None
@@ -371,7 +383,7 @@ def accept(application_id):
 
     if not _is_owner():
         flash("Nur in der Besitzerrolle möglich.", "error")
-        
+
     elif request.form.get("confirm") != "yes":
         flash("Bitte die Bestätigung anhaken.", "error")
     else:
