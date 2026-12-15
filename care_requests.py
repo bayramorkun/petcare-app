@@ -229,3 +229,217 @@ def list_requests():
         "care_requests/list.html",
         requests=my_requests
     )
+
+
+# Details einer eigenen Betreuungsanfrage anzeigen
+@bp.route("/<int:request_id>", methods=["GET"])
+@owner_required
+def request_detail(request_id):
+
+    try:
+
+        db_con = get_db_con()
+
+        # Nur eigene Anfrage laden
+        care_request = get_own_request(db_con, request_id, g.user["id"])
+
+    except sqlite3.Error:
+
+        current_app.logger.exception(
+            "Fehler beim Abrufen der Betreuungsanfrage."
+        )
+
+        flash("Die Betreuungsanfrage konnte nicht geladen werden.", "error")
+
+        return redirect(url_for("care_requests.list_requests"), code=303)
+
+    # Anfrage existiert nicht oder gehört einem anderen Benutzer
+    if care_request is None:
+        flash("Diese Betreuungsanfrage wurde nicht gefunden.", "error")
+
+        return redirect(url_for("care_requests.list_requests"), code=303)
+
+    return render_template(
+        "care_requests/detail.html",
+        care_request=dict(care_request)
+    )
+
+
+# Formular zum Bearbeiten einer Betreuungsanfrage anzeigen
+@bp.route("/<int:request_id>/edit", methods=["GET"])
+@owner_required
+def edit_request_form(request_id):
+
+    owner_id = g.user["id"]
+
+    try:
+
+        db_con = get_db_con()
+
+        # Nur eigene Anfrage laden
+        care_request = get_own_request(db_con, request_id, owner_id)
+
+        # Eigene Haustiere für die Auswahl laden
+        pets = get_own_pets(db_con, owner_id)
+
+    except sqlite3.Error:
+
+        current_app.logger.exception(
+            "Fehler beim Abrufen der Betreuungsanfrage."
+        )
+
+        flash("Die Betreuungsanfrage konnte nicht geladen werden.", "error")
+
+        return redirect(url_for("care_requests.list_requests"), code=303)
+
+    # Anfrage existiert nicht oder gehört einem anderen Benutzer
+    if care_request is None:
+        flash("Diese Betreuungsanfrage wurde nicht gefunden.", "error")
+
+        return redirect(url_for("care_requests.list_requests"), code=303)
+
+    # Anfrage mit gewähltem Betreuer ist verbindlich
+    if care_request["selected_sitter_id"] is not None:
+        flash("Diese Anfrage kann nicht mehr bearbeitet werden, da bereits ein Betreuer gewählt wurde.", "error")
+
+        return redirect(url_for("care_requests.request_detail", request_id=request_id), code=303)
+
+    return render_template(
+        "care_requests/form.html",
+        care_request=dict(care_request),
+        pets=pets,
+        editing=True
+    )
+
+
+# Änderungen an einer Betreuungsanfrage speichern
+@bp.route("/<int:request_id>/edit", methods=["POST"])
+@owner_required
+def edit_request(request_id):
+
+    owner_id = g.user["id"]
+
+    db_con = get_db_con()
+
+    try:
+
+        # Anfragedaten überprüfen
+        request_data, error = validate_request_data(db_con, owner_id)
+
+        if error:
+            flash(error, "error")
+
+            return render_template(
+                "care_requests/form.html",
+                care_request={"id": request_id},
+                pets=get_own_pets(db_con, owner_id),
+                editing=True
+            ), 400
+
+        # Nur eigene, noch offene Anfrage aktualisieren
+        cursor = db_con.execute(
+            """
+            UPDATE care_requests
+            SET
+                pet_id = ?,
+                start_date = ?,
+                end_date = ?,
+                city = ?,
+                description = ?
+            WHERE id = ?
+              AND selected_sitter_id IS NULL
+              AND pet_id IN (
+                  SELECT id
+                  FROM pets
+                  WHERE owner_id = ?
+              )
+            """,
+            (
+                request_data["pet_id"],
+                request_data["start_date"],
+                request_data["end_date"],
+                request_data["city"],
+                request_data["description"],
+                request_id,
+                owner_id
+            )
+        )
+
+        # Überprüfen, ob eine passende Anfrage geändert wurde
+        if cursor.rowcount == 0:
+            db_con.rollback()
+
+            flash("Diese Anfrage wurde nicht gefunden oder kann nicht mehr bearbeitet werden.", "error")
+
+            return redirect(url_for("care_requests.list_requests"), code=303)
+
+        db_con.commit()
+
+    except sqlite3.Error:
+
+        # Änderungen bei einem Datenbankfehler rückgängig machen
+        db_con.rollback()
+
+        current_app.logger.exception(
+            "Fehler beim Bearbeiten der Betreuungsanfrage."
+        )
+
+        flash("Die Betreuungsanfrage konnte nicht aktualisiert werden.", "error")
+
+        return redirect(url_for("care_requests.list_requests"), code=303)
+
+    flash("Deine Betreuungsanfrage wurde erfolgreich bearbeitet.", "success")
+
+    return redirect(url_for("care_requests.request_detail", request_id=request_id), code=303)
+
+
+# Betreuungsanfrage löschen
+@bp.route("/<int:request_id>/delete", methods=["POST"])
+@owner_required
+def delete_request(request_id):
+
+    db_con = get_db_con()
+
+    try:
+
+        # Nur eigene, noch offene Anfrage löschen
+        cursor = db_con.execute(
+            """
+            DELETE FROM care_requests
+            WHERE id = ?
+              AND selected_sitter_id IS NULL
+              AND pet_id IN (
+                  SELECT id
+                  FROM pets
+                  WHERE owner_id = ?
+              )
+            """,
+            (request_id, g.user["id"])
+        )
+
+        # Überprüfen, ob eine passende Anfrage gelöscht wurde
+        if cursor.rowcount == 0:
+            db_con.rollback()
+
+            flash("Diese Anfrage wurde nicht gefunden oder kann nicht mehr gelöscht werden.", "error")
+
+            return redirect(url_for("care_requests.list_requests"), code=303)
+
+        db_con.commit()
+
+    except sqlite3.Error:
+
+        # Änderungen bei einem Datenbankfehler rückgängig machen
+        db_con.rollback()
+
+        current_app.logger.exception(
+            "Fehler beim Löschen der Betreuungsanfrage."
+        )
+
+        flash("Die Betreuungsanfrage konnte nicht gelöscht werden.", "error")
+
+        return redirect(url_for("care_requests.list_requests"), code=303)
+
+    flash("Deine Betreuungsanfrage wurde gelöscht.", "success")
+
+    return redirect(url_for("care_requests.list_requests"), code=303)
