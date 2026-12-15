@@ -90,10 +90,9 @@ Die REST-API wurde gemeinschaftlich im Team entwickelt. Dabei übernahm jedes Te
 
 ## Design Decisions that I led
 
-- [00: Title](../design-decisions/dd-00.md)
-- [01: Bewerbungsstatus als eigenes Feld mit Entscheidungszeitpunkt](../Design_Decision_Ilja/Bewerbungsstatus)
-- [02: Betreuer Navigation](../Design_Decision_Ilja/Betreuer-Navigation)
-- [03: Kontaktdatenfreigabe](../Design_Decision_Ilja/Kontaktdatenfreigabe)
+- [01: Bewerbungsstatus als eigenes Feld mit Entscheidungszeitpunkt](../Design_Decision_Ilja/Bewerbungsstatus.md)
+- [02: Betreuer Navigation](../Design_Decision_Ilja/Betreuer-Navigation.md)
+- [03: Kontaktdatenfreigabe](../Design_Decision_Ilja/Kontaktdatenfreigabe.md)
 
 ---
 
