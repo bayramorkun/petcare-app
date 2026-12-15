@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% from "_icons.html" import icon %}
+
+{% block title %}Meine Anfragen{% endblock %}
+
+{% block breadcrumb %}Meine Anfragen{% endblock %}
+
+{% set active_page = "anfragen" %}
+
+{% block content %}
+
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">Meine Anfragen</span>
+            <h1>Meine Betreuungsanfragen</h1>
+            <p class="lead">
+                Verwalte deine Anfragen für die Betreuung deiner Haustiere.
+            </p>
+        </div>
+
+        {% if requests %}
+            <a class="btn btn-dark"
+               href="{{ url_for('care_requests.list_requests', form=1) }}">
+                {{ icon('plus') }}
+                Anfrage erstellen
+            </a>
+        {% endif %}
+    </div>
+
+        {% if not requests %}
+
+        {# Noch keine Anfragen vorhanden #}
+        <div class="card empty">
+
+            {{ icon('calendar', 48) }}
+
+            <h3>Noch keine Betreuungsanfragen vorhanden</h3>
+
+            <p class="muted">
+                Erstelle eine Anfrage, damit sich Betreuer
+                bei dir melden können.
+            </p>
+
+            <a class="btn btn-dark"
+               href="{{ url_for('care_requests.list_requests', form=1) }}">
+                {{ icon('plus') }}
+                Anfrage erstellen
+            </a>
+
+        </div>
+
+    {% else %}
+
+        {# Vorhandene Anfragen anzeigen #}
+        {% for care_request in requests %}
+
+            <section class="card">
+
+                <div class="item-top">
+
+                    <span class="avatar avatar-lg">
+                        {{ icon('calendar') }}
+                    </span>
+
+                    <div class="item-body">
+
+                        <h3>
+                            {{ care_request.pet_name }}
+                            ({% if care_request.species == 'dog' %}Hund{% else %}Katze{% endif %}
+                        </h3>
+
+                        <p class="muted">
+                            {{ care_request.start_date[8:10] }}.{{ care_request.start_date[5:7] }}.{{ care_request.start_date[:4] }}
+                            bis
+                            {{ care_request.end_date[8:10] }}.{{ care_request.end_date[5:7] }}.{{ care_request.end_date[:4] }}
+                            · {{ care_request.city }}
+                        </p>
+
+                        <p>
+                            {% if care_request.selected_sitter_id is none %}
+                                Status: offen
+                            {% else %}
+                                Status: Betreuer gefunden
+                            {% endif %}
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        {% endfor %}
+
+    {% endif %}
+
+{% endblock %}    

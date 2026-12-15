@@ -11,5 +11,6 @@ venv/
 
 # Environment Variables
 .env
+
 # Lokale Datenbank
 instance/

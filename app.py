@@ -6,7 +6,8 @@ import db
 from auth import auth
 
 import sitter
-import applications
+import pets 
+import care_requests
 
 app = Flask(__name__)
 
@@ -29,7 +30,8 @@ app.teardown_appcontext(db.close_db_con)
 app.register_blueprint(auth)
 
 app.register_blueprint(sitter.bp)
-app.register_blueprint(applications.bp)
+app.register_blueprint(pets.bp)
+app.register_blueprint(care_requests.bp)
 
 
 # Startseite von PetCare

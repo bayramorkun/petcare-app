@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% from "_icons.html" import icon %}
+
+{% block title %}Betreuungsanfrage erstellen{% endblock %}
+
+{% block breadcrumb %}Meine Anfragen{% endblock %}
+
+{% set active_page = "anfragen" %}
+
+{% block content %}
+
+    {# Eingaben bei einem Validierungsfehler beibehalten #}
+    {% set values = request.form if request.method == "POST" else {} %}
+
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">Meine Anfragen</span>
+            <h1>Betreuungsanfrage erstellen</h1>
+            <p class="lead">
+                Finde eine Betreuung für dein Haustier.
+            </p>
+        </div>
+    </div>
+
+        {% if not pets %}
+
+        {# Ohne Haustier keine Anfrage möglich #}
+        <div class="card empty">
+
+            {{ icon('paw', 48) }}
+
+            <h3>Noch keine Haustiere vorhanden</h3>
+
+            <p class="muted">
+                Lege zuerst ein Haustier an, um eine
+                Betreuungsanfrage erstellen zu können.
+            </p>
+
+            <a class="btn btn-dark"
+               href="{{ url_for('pets.list_pets', form=1) }}">
+                {{ icon('plus') }}
+                Haustier anlegen
+            </a>
+
+        </div>
+
+    {% else %}
+
+        <div class="card">
+
+            <form class="form-stack" method="post"
+                  action="{{ url_for('care_requests.create_request') }}">
+
+                {# Haustier #}
+                <div class="form-field">
+                    <label class="form-label" for="pet_id">
+                        Haustier *
+                    </label>
+
+                    <select id="pet_id" name="pet_id" required>
+                        <option value="">Bitte auswählen</option>
+
+                        {% for pet in pets %}
+                            <option value="{{ pet.id }}"
+                                    {% if values.get('pet_id') == pet.id | string %}selected{% endif %}>
+                                {{ pet.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                                {# Beginn #}
+                <div class="form-field">
+                    <label class="form-label" for="start_date">
+                        Beginn *
+                    </label>
+
+                    <input type="date"
+                           id="start_date"
+                           name="start_date"
+                           value="{{ values.get('start_date', '') }}"
+                           required>
+                </div>
+
+                {# Ende #}
+                <div class="form-field">
+                    <label class="form-label" for="end_date">
+                        Ende *
+                    </label>
+
+                    <input type="date"
+                           id="end_date"
+                           name="end_date"
+                           value="{{ values.get('end_date', '') }}"
+                           required>
+                </div>
+
+                {# Ort #}
+                <div class="form-field">
+                    <label class="form-label" for="city">
+                        Ort *
+                    </label>
+
+                    <input type="text"
+                           id="city"
+                           name="city"
+                           maxlength="50"
+                           placeholder="z. B. Berlin"
+                           value="{{ values.get('city', '') }}"
+                           required>
+                </div>
+
+                {# Beschreibung #}
+                <div class="form-field">
+                    <label class="form-label" for="description">
+                        Beschreibung (optional)
+                    </label>
+
+                    <textarea id="description"
+                              name="description"
+                              maxlength="1000"
+                              placeholder="z. B. Fütterung zweimal täglich, Spaziergang morgens und abends">{{ values.get('description', '') }}</textarea>
+
+                    <span class="form-hint">
+                        Maximal 1.000 Zeichen.
+                    </span>
+                </div>
+
+                                <p class="form-hint">
+                    * Pflichtfelder
+                </p>
+
+                {# Formularaktionen #}
+                <div class="form-actions">
+
+                    <a class="btn btn-light"
+                       href="{{ url_for('care_requests.list_requests') }}">
+                        Abbrechen
+                    </a>
+
+                    <button type="submit" class="btn btn-dark">
+                        Anfrage erstellen
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    {% endif %}
+
+{% endblock %}

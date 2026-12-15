@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% from "_icons.html" import icon %}
+
+{% block title %}Meine Haustiere{% endblock %}
+
+{% block breadcrumb %}Meine Haustiere{% endblock %}
+
+{% set active_page = "haustiere" %}
+
+{% block content %}
+
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">Meine Haustiere</span>
+            <h1>Meine Haustiere</h1>
+            <p class="lead">
+                Verwalte die Profile deiner Haustiere.
+            </p>
+        </div>
+
+        {% if pets %}
+            <a class="btn btn-dark"
+               href="{{ url_for('pets.list_pets', form=1) }}">
+                {{ icon('plus') }}
+                Haustier anlegen
+            </a>
+        {% endif %}
+    </div>
+
+        {% if not pets %}
+
+        {# Noch keine Haustiere vorhanden #}
+        <div class="card empty">
+
+            {{ icon('paw', 48) }}
+
+            <h3>Noch keine Haustiere vorhanden</h3>
+
+            <p class="muted">
+                Lege ein Profil für dein Haustier an, um
+                Betreuungsanfragen erstellen zu können.
+            </p>
+
+            <a class="btn btn-dark"
+               href="{{ url_for('pets.list_pets', form=1) }}">
+                {{ icon('plus') }}
+                Haustier anlegen
+            </a>
+
+        </div>
+
+    {% else %}
+
+            {# Vorhandene Haustiere anzeigen #}
+        {% for pet in pets %}
+
+            <section class="card">
+
+                <div class="item-top">
+
+                    <span class="avatar avatar-lg">
+                        {{ icon('paw') }}
+                    </span>
+
+                    <div class="item-body">
+
+                        <h3>{{ pet.name }}</h3>
+
+                        <p class="muted">
+                            {% if pet.species == 'dog' %}Hund{% else %}Katze{% endif %}
+                            {% if pet.breed %} · {{ pet.breed }}{% endif %}
+                            {% if pet.age_years is not none %} · {{ pet.age_years }} Jahre{% endif %}
+                        </p>
+
+                        {% if pet.special_notes %}
+                            <p>{{ pet.special_notes }}</p>
+                        {% endif %}
+
+                    </div>
+
+                     <a class="btn btn-light"
+                       href="{{ url_for('pets.edit_pet_form', pet_id=pet.id) }}">
+                        Bearbeiten
+                    </a>
+
+                    <form method="post"
+                          action="{{ url_for('pets.delete_pet', pet_id=pet.id) }}"
+                          
+
+                        <button type="submit" class="btn btn-light">
+                            Löschen
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </section>
+
+        {% endfor %}
+
+    {% endif %}
+
+{% endblock %}
