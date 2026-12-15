@@ -1,0 +1,40 @@
+
+{# Basis-Layout für Login und Registrierung #}
+{% from "_icons.html" import icon %}
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>{% block title %}PetCare{% endblock %} · PetCare</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/petcare.css') }}">
+</head>
+
+<body>
+    <main class="auth-layout">
+        <div class="auth-container">
+
+            {# PetCare-Logo #}
+            <div class="brand auth-brand">
+                <span class="brand-logo">{{ icon('paw', 22) }}</span>
+                <span class="brand-name">PetCare</span>
+            </div>
+
+            <div class="card auth-card">
+
+                {# Erfolgs- und Fehlermeldungen #}
+                {% include "_flashes.html" %}
+
+                {# Individueller Inhalt der jeweiligen Seite #}
+                {% block content %}{% endblock %}
+
+            </div>
+        </div>
+    </main>
+</body>
+</html>

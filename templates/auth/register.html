@@ -1,0 +1,146 @@
+
+{% extends "base_auth.html" %}
+
+{% block title %}Registrierung{% endblock %}
+
+{% block content %}
+
+    {# Überschrift und Beschreibung #}
+    <div class="auth-heading">
+        <h1>Konto erstellen</h1>
+        <p>Registriere dich und werde Teil von PetCare.</p>
+    </div>
+
+    {# Registrierungsformular #}
+    <form class="form-stack" method="post"
+          action="{{ url_for('auth.register') }}">
+
+        {# Name #}
+        <div class="form-field">
+            <label class="form-label" for="name">Name</label>
+
+            <input type="text"
+                   id="name"
+                   name="name"
+                   placeholder="Dein vollständiger Name"
+                   value="{{ request.form.get('name', '') }}"
+                   autocomplete="name"
+                   required>
+        </div>
+
+        {# E-Mail-Adresse #}
+        <div class="form-field">
+            <label class="form-label" for="email">
+                E-Mail-Adresse
+            </label>
+
+            <input type="email"
+                   id="email"
+                   name="email"
+                   placeholder="name@beispiel.de"
+                   value="{{ request.form.get('email', '') }}"
+                   autocomplete="email"
+                   required>
+        </div>
+
+        {# Passwort #}
+        <div class="form-field">
+            <label class="form-label" for="password">
+                Passwort
+            </label>
+
+            <input type="password"
+                   id="password"
+                   name="password"
+                   placeholder="Mindestens 8 Zeichen"
+                   autocomplete="new-password"
+                   minlength="8"
+                   required>
+
+            <span class="form-hint">
+                Dein Passwort muss mindestens 8 Zeichen enthalten.
+            </span>
+        </div>
+
+        {# Passwortbestätigung #}
+        <div class="form-field">
+            <label class="form-label" for="password_confirm">
+                Passwort bestätigen
+            </label>
+
+            <input type="password"
+                   id="password_confirm"
+                   name="password_confirm"
+                   placeholder="Passwort erneut eingeben"
+                   autocomplete="new-password"
+                   minlength="8"
+                   required>
+        </div>
+
+        {# Auswahl der initialen Benutzerrolle #}
+        <div class="form-field">
+
+            <span class="form-label" id="role-label">
+                Wie möchtest du PetCare nutzen?
+            </span>
+
+            <div class="choice-group"
+                 role="group"
+                 aria-labelledby="role-label">
+
+                <label class="choice-option">
+
+                    <input type="radio"
+                           name="role"
+                           value="owner"
+                           {% if request.form.get('role') == 'owner' %}
+                               checked
+                           {% endif %}
+                           required>
+
+                    <span class="choice-content">
+                        <strong>Besitzer</strong>
+                        <small>Ich suche eine Betreuung.</small>
+                    </span>
+
+                </label>
+
+                <label class="choice-option">
+
+                    <input type="radio"
+                           name="role"
+                           value="sitter"
+                           {% if request.form.get('role') == 'sitter' %}
+                               checked
+                           {% endif %}
+                           required>
+
+                    <span class="choice-content">
+                        <strong>Betreuer</strong>
+                        <small>Ich möchte Tiere betreuen.</small>
+                    </span>
+
+                </label>
+
+            </div>
+
+            <span class="form-hint">
+                Du kannst deine Rolle später jederzeit wechseln.
+            </span>
+
+        </div>
+
+        {# Registrierung abschicken #}
+        <button type="submit" class="btn btn-dark btn-block">
+            Konto erstellen
+        </button>
+
+    </form>
+
+    {# Weiterleitung zur Anmeldung #}
+    <div class="auth-footer">
+        Bereits ein Konto?
+        <a href="{{ url_for('auth.login') }}">Jetzt anmelden</a>
+    </div>
+
+{% endblock %}

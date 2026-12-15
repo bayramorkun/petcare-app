@@ -1,0 +1,192 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    {% if editing %}Profil bearbeiten{% else %}Profil erstellen{% endif %}
+{% endblock %}
+
+{% block breadcrumb %}Mein Profil{% endblock %}
+
+{% set active_page = "profil" %}
+
+{% block content %}
+
+    {# Eingaben bei einem Validierungsfehler beibehalten #}
+    {% set values = request.form if request.method == "POST"
+                    else (profile or {}) %}
+
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">Mein Profil</span>
+
+            <h1>
+                {% if editing %}
+                    Betreuerprofil bearbeiten
+                {% else %}
+                    Betreuerprofil erstellen
+                {% endif %}
+            </h1>
+
+            <p class="lead">
+                Gib anderen Haustierbesitzern einen Eindruck von dir.
+            </p>
+        </div>
+    </div>
+
+    <div class="card">
+
+        <form class="form-stack" method="post"
+              action="{{ url_for('sitter.edit_profile'
+                                 if editing
+                                 else 'sitter.create_profile') }}">
+
+            {# Name aus dem Benutzerkonto #}
+            <div class="form-field">
+                <label class="form-label" for="name">Name</label>
+
+                <input type="text"
+                       id="name"
+                       value="{{ g.user.name }}"
+                       readonly>
+
+                <span class="form-hint">
+                    Wird aus deinem Benutzerkonto übernommen.
+                </span>
+            </div>
+
+            {# Wohnort #}
+            <div class="form-field">
+                <label class="form-label" for="city">
+                    Wohnort *
+                </label>
+
+                <input type="text"
+                       id="city"
+                       name="city"
+                       maxlength="50"
+                       placeholder="z. B. Berlin"
+                       value="{{ values.get('city', '') }}"
+                       required>
+            </div>
+
+            {# Kurzbeschreibung #}
+            <div class="form-field">
+                <label class="form-label" for="bio">
+                    Kurzbeschreibung *
+                </label>
+
+                <textarea id="bio"
+                          name="bio"
+                          maxlength="500"
+                          placeholder="Erzähle etwas über dich."
+                          required>{{ values.get('bio') or '' }}</textarea>
+
+                <span class="form-hint">
+                    Maximal 500 Zeichen.
+                </span>
+            </div>
+
+            {# Erfahrungen #}
+            <div class="form-field">
+                <label class="form-label" for="experience">
+                    Erfahrungen (optional)
+                </label>
+
+                <textarea id="experience"
+                          name="experience"
+                          maxlength="1000"
+                          placeholder="Welche Erfahrungen hast du mit Tieren?">{{ values.get('experience') or '' }}</textarea>
+
+                <span class="form-hint">
+                    Maximal 1.000 Zeichen.
+                </span>
+            </div>
+
+            {# Betreute Tierarten #}
+            <div class="form-field">
+
+                <span class="form-label" id="animals-label">
+                    Welche Tiere möchtest du betreuen? *
+                </span>
+
+                <div class="choice-group"
+                     role="group"
+                     aria-labelledby="animals-label">
+
+                    <label class="choice-option">
+                        <input type="checkbox"
+                               name="accepts_dogs"
+                               value="1"
+                               {% if values.get('accepts_dogs', 0) | int == 1 %}
+                                   checked
+                               {% endif %}>
+
+                        <span class="choice-content">
+                            <strong>Hunde</strong>
+                        </span>
+                    </label>
+
+                    <label class="choice-option">
+                        <input type="checkbox"
+                               name="accepts_cats"
+                               value="1"
+                               {% if values.get('accepts_cats', 0) | int == 1 %}
+                                   checked
+                               {% endif %}>
+
+                        <span class="choice-content">
+                            <strong>Katzen</strong>
+                        </span>
+                    </label>
+
+                </div>
+
+                <span class="form-hint">
+                    Bitte mindestens eine Tierart auswählen.
+                </span>
+
+            </div>
+
+            {# Telefonnummer #}
+            <div class="form-field">
+                <label class="form-label" for="phone">
+                    Telefonnummer (optional)
+                </label>
+
+                <input type="tel"
+                       id="phone"
+                       name="phone"
+                       maxlength="30"
+                       placeholder="z. B. +49 123 456789"
+                       value="{{ values.get('phone') or '' }}">
+            </div>
+
+            <p class="form-hint">
+                * Pflichtfelder
+            </p>
+
+            {# Formularaktionen #}
+            <div class="form-actions">
+
+                <a class="btn btn-light"
+                   href="{{ url_for('sitter.get_profile') }}">
+                    Abbrechen
+                </a>
+
+                <button type="submit" class="btn btn-dark">
+
+                    {% if editing %}
+                        Änderungen speichern
+                    {% else %}
+                        Profil erstellen
+                    {% endif %}
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+{% endblock %}
