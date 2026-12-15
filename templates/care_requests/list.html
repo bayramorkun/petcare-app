@@ -67,7 +67,7 @@
 
                         <h3>
                             {{ care_request.pet_name }}
-                            ({% if care_request.species == 'dog' %}Hund{% else %}Katze{% endif %}
+                            ({% if care_request.species == 'dog' %}Hund{% else %}Katze{% endif %})
                         </h3>
 
                         <p class="muted">
@@ -84,6 +84,11 @@
                                 Status: Betreuer gefunden
                             {% endif %}
                         </p>
+
+                        <a class="btn btn-light btn-sm"
+                           href="{{ url_for('applications.manage_applications', request_id=care_request.id) }}">
+                            Bewerbungen ansehen
+                        </a>
 
                     </div>
 
