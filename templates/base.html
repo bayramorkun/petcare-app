@@ -82,16 +82,19 @@
 
             {% if user.active_role == 'owner' %}
 
-                {# Wird bei der Integration mit Arian verbunden #}
-                <span class="nav-item nav-disabled" aria-disabled="true">
+                <a href="{{ url_for('care_requests.list_requests') }}"
+                   class="nav-item {% if active == 'anfragen' %}active{% endif %}">
                     {{ icon('calendar') }}
                     Meine Anfragen
-                </span>
+                </a>
+                    
+                
 
-                <span class="nav-item nav-disabled" aria-disabled="true">
+                <a href="{{ url_for('pets.list_pets') }}""   
+                   class="nav-item {% if active == 'haustiere' %}active{% endif %}">
                     {{ icon('paw') }}
                     Meine Haustiere
-                </span>
+                </a>
 
             {% elif user.active_role == 'sitter' %}
 
