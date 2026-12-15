@@ -1,5 +1,7 @@
 # applications.py – Ilja: Bewerbungen und Vermittlung
+from datetime import date
 import sqlite3
+
 
 from flask import Blueprint, g, request, render_template, flash, redirect, url_for, jsonify
 
